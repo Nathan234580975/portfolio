@@ -185,6 +185,28 @@
         .contact-loc { margin-top: 18px; font-family: var(--mono); font-size: 0.78rem; letter-spacing: 2px; color: var(--dim); text-transform: uppercase; }
         footer { position: relative; z-index: 1; text-align: center; padding: 0 7vw 30px; font-family: var(--mono); font-size: 0.72rem; letter-spacing: 2px; color: var(--dim); }
 
+        /* --- PLONGÉE : indice de défilement + télémétrie --- */
+        .hero { position: relative; }
+        .scroll-cue {
+            position: absolute; left: 50%; bottom: 28px; transform: translateX(-50%);
+            display: none; flex-direction: column; align-items: center; gap: 10px;
+            font-family: var(--mono); font-size: 0.72rem; letter-spacing: 3px; text-transform: uppercase;
+            color: var(--dim); transition: opacity .5s; pointer-events: none;
+        }
+        .scroll-cue i { width: 1px; height: 38px; background: linear-gradient(var(--cyan), transparent); transform-origin: top; animation: cue 2s ease-in-out infinite; }
+        @keyframes cue { 0% { transform: scaleY(0); opacity: 1; } 55% { transform: scaleY(1); opacity: 1; } 100% { transform: scaleY(1); opacity: 0; } }
+        .has-bh .scroll-cue { display: flex; }
+        .scrolled .scroll-cue { opacity: 0; }
+
+        .hud {
+            position: fixed; right: 7vw; bottom: 22px; z-index: 20; display: none; gap: 26px;
+            font-family: var(--mono); font-size: 0.72rem; letter-spacing: 2px; text-transform: uppercase;
+            color: var(--dim); pointer-events: none; text-shadow: 0 0 10px rgba(0, 0, 0, 0.9);
+        }
+        .has-bh .hud { display: flex; }
+        .hud b { font-weight: normal; color: var(--cyan); margin-left: 8px; transition: color .4s; }
+        .hud.warn b { color: #ff4fa3; }
+
         /* --- REVEAL --- */
         .reveal { opacity: 0; transform: translateY(24px); transition: opacity .8s ease, transform .8s cubic-bezier(.2,.8,.2,1); }
         .reveal.in { opacity: 1; transform: none; }
@@ -198,7 +220,10 @@
             .pillar { grid-template-columns: 1fr; gap: 4px; }
             .modules { grid-template-columns: 1fr; }
             .topbar { padding: 16px 6vw; }
+            .scroll-cue { bottom: 14px; }
+            .scroll-cue span { display: none; }
         }
+        @media (max-width: 1199px), (max-height: 680px) { .has-bh .hud { display: none; } }
         @media (prefers-reduced-motion: reduce) {
             html { scroll-behavior: auto; }
             .reveal { opacity: 1; transform: none; transition: none; }
@@ -217,6 +242,11 @@
 
     <nav class="nav-dots" id="navDots" aria-label="Sections"></nav>
 
+    <div class="hud" id="hud" aria-hidden="true">
+        <div><span id="hudLabelR">Distance</span><b id="hudR">34,0 Rₛ</b></div>
+        <div>Dilatation du temps<b id="hudT">×1,02</b></div>
+    </div>
+
     <main>
         <!-- 01 — ACCUEIL -->
         <section class="section hero" id="accueil" data-label="Accueil" data-shape="neural" data-pos="right" data-spin="1">
@@ -231,6 +261,7 @@
                 </div>
                 <div class="hero-meta">Douala, Kotto — Cameroun</div>
             </div>
+            <div class="scroll-cue" aria-hidden="true"><span>Défiler pour plonger</span><i></i></div>
         </section>
 
         <!-- 02 — PROFIL -->
@@ -569,7 +600,11 @@
             uCamFwd: { value: new THREE.Vector3(0, 0, -1) },
             uOffset: { value: new THREE.Vector2(0, 0) },
             uIntensity: { value: 1 },
-            uZoom: { value: 1.8 }
+            uZoom: { value: 1.8 },
+            uDive: { value: 0 },     // 0 = dehors, 1 = horizon franchi
+            uExit: { value: 0 },     // rayon de l'ouverture au bout du tunnel
+            uFlow: { value: 0 },     // défilement du tunnel (accéléré par le scroll)
+            uTunnel: { value: 0.7 }
         };
 
         const material = new THREE.ShaderMaterial({
@@ -579,7 +614,7 @@
             fragmentShader: /* glsl */`
                 precision highp float;
                 uniform vec2 uRes, uOffset;
-                uniform float uTime, uIntensity, uZoom;
+                uniform float uTime, uIntensity, uZoom, uDive, uExit, uFlow, uTunnel;
                 uniform vec3 uCamPos, uCamRight, uCamUp, uCamFwd;
 
                 const vec3 CYAN = vec3(0.0, 0.95, 1.0);
@@ -638,8 +673,8 @@
                     return vec4(col * density * beam * 2.2, a);
                 }
 
-                void main() {
-                    vec2 uv = (gl_FragCoord.xy - 0.5 * uRes) / uRes.y - uOffset;
+                // Vue extérieure : rayons courbés par le trou noir
+                vec3 blackHole(vec2 uv) {
                     vec3 dir = normalize(uCamFwd * uZoom + uCamRight * uv.x + uCamUp * uv.y);
                     vec3 pos = uCamPos, vel = dir;
                     vec3 hv = cross(pos, vel);
@@ -669,8 +704,42 @@
                     }
                     if (!captured) col += (1.0 - alpha) * sky(normalize(vel));
                     col += (captured ? glow * 0.12 : glow) * mix(CYAN, vec3(1.0), 0.3) * (1.0 - alpha * 0.5);
+                    return col;
+                }
 
-                    col *= uIntensity;
+                // Vue intérieure : tunnel de lumière étirée, et au bout un autre univers
+                vec3 tunnel(vec2 uv) {
+                    float r = max(length(uv), 1e-3);
+                    float z = 0.42 / r;                                   // profondeur dans le tunnel
+                    float tw = atan(uv.y, uv.x) + z * 0.22 - uFlow * 0.08; // torsion
+                    vec2 cs = vec2(cos(tw), sin(tw));
+                    float w = z * 0.55 + uFlow;
+                    float n = fbm(vec3(cs * 6.0, w));
+                    float streak = smoothstep(0.52, 0.92, n);
+                    vec3 c = mix(CYAN, PINK, smoothstep(0.35, 0.65, fbm(vec3(cs * 1.6, w * 0.3 + 11.0))));
+                    vec3 col = c * (streak * 1.4 + n * 0.15) * exp(-z * 0.3);
+
+                    if (uExit > 0.0) {
+                        vec3 d = normalize(vec3(uv, 1.1));
+                        vec3 beyond = sky(d) * 1.8
+                            + mix(vec3(0.25, 0.1, 0.5), CYAN * 0.6, smoothstep(0.3, 0.8, fbm(d * 2.5 + 4.0))) * smoothstep(0.4, 0.9, fbm(d * 1.5 + uTime * 0.02)) * 0.22;
+                        col = mix(col, beyond, smoothstep(uExit + 0.015, uExit - 0.015, r));
+                        col += exp(-abs(r - uExit) * 45.0) * mix(vec3(1.0), CYAN, 0.5) * 0.45;
+                    }
+                    return col;
+                }
+
+                void main() {
+                    vec2 uv0 = (gl_FragCoord.xy - 0.5 * uRes) / uRes.y;
+                    vec3 col = vec3(0.0);
+                    if (uDive < 0.999) col = blackHole(uv0 - uOffset) * uIntensity;
+                    if (uDive > 0.001) {
+                        // l'intérieur s'ouvre depuis le centre de l'écran
+                        float reveal = 1.0 - smoothstep(uDive * 1.5 - 0.35, uDive * 1.5, length(uv0));
+                        col = mix(col, tunnel(uv0) * uTunnel, reveal);
+                    }
+
+
                     col = 1.0 - exp(-col * 1.3);                 // tone mapping doux
                     col = pow(col, vec3(0.9));
                     // vignette + fond du site
@@ -682,34 +751,59 @@
         });
         scene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), material));
 
-        // ---------- Caméra par section ----------
-        // dist : distance au trou noir, incl : élévation au-dessus du disque (degrés), zoom : focale
-        const SHOTS = {
-            neural:  { dist: 32, incl: 7,  zoom: 1.9, bright: 1 },
-            orb:     { dist: 26, incl: 22, zoom: 1.9, bright: 0.9 },
-            ecg:     { dist: 22, incl: 3,  zoom: 2.0, bright: 0.9 },
-            helix:   { dist: 26, incl: 40, zoom: 1.9, bright: 0.85 },
-            terrain: { dist: 36, incl: 68, zoom: 1.9, bright: 0.8 },
-            lattice: { dist: 22, incl: 12, zoom: 2.0, bright: 0.9 },
-            torus:   { dist: 17, incl: 9,  zoom: 1.5, bright: 0.55 }
+        // ---------- La plongée : un seul trajet continu, piloté par le défilement ----------
+        // Chaque section est une étape de la chute. r : distance au trou noir (en rayons de Schwarzschild),
+        // incl : élévation au-dessus du disque (degrés), zoom : focale (plus petit = plus grand angle),
+        // off : décalage vers la droite (0..1), bright : intensité, dive : franchissement de l'horizon, exit : ouverture du tunnel
+        const JOURNEY = {
+            accueil:     { r: 34,  incl: 8,  zoom: 1.9,  off: 1,    bright: 1 },
+            profil:      { r: 25,  incl: 20, zoom: 1.85, off: 1,    bright: 0.9 },
+            iryosoft:    { r: 18,  incl: 4,  zoom: 1.75, off: 1,    bright: 0.85 },
+            experience:  { r: 13,  incl: 30, zoom: 1.6,  off: 0.95, bright: 0.8 },
+            projets:     { r: 9.5, incl: 58, zoom: 1.4,  off: 0.85, bright: 0.72 },
+            formation:   { r: 7.5, incl: 16, zoom: 1.2,  off: 0.6,  bright: 0.65 },
+            competences: { r: 5.5, incl: 11, zoom: 1.0,  off: 0.25, bright: 0.6 },
+            contact:     { r: 1.03, incl: 14, zoom: 0.5, off: 0,    bright: 0.8, dive: 1, exit: 0.45 }
         };
-        const sections = [...document.querySelectorAll('section[data-shape]')].map(el => ({
-            el, shot: SHOTS[el.dataset.shape] || SHOTS.neural, pos: el.dataset.pos, top: 0, bottom: 0
-        }));
+        const KEYS = ['lr', 'incl', 'zoom', 'off', 'bright', 'dive', 'exit'];
+        const key = (u, s) => ({ u, lr: Math.log(s.r), incl: s.incl, zoom: s.zoom, off: s.off, bright: s.bright, dive: s.dive || 0, exit: s.exit || 0 });
+
+        const sections = [...document.querySelectorAll('main > section[id]')].map(el => ({ el, top: 0, bottom: 0 }));
+        const frames = [];
+        sections.forEach((s, k) => {
+            const id = s.el.id;
+            if (id === 'contact') {
+                // passage de l'horizon, pendant que la section Contact monte à l'écran
+                frames.push(key(k - 0.12, { r: 2.6,  incl: 14, zoom: 0.55, off: 0, bright: 0.7 }));   // l'anneau de photons nous entoure
+                frames.push(key(k + 0.02, { r: 1.03, incl: 14, zoom: 0.5,  off: 0, bright: 0.8 }));   // il sort du cadre : horizon
+                frames.push(key(k + 0.22, { r: 1.03, incl: 14, zoom: 0.5,  off: 0, bright: 0.8, dive: 1 }));
+            }
+            frames.push(key(k + 0.5, JOURNEY[id] || JOURNEY.accueil));
+        });
+
+        function sample(u) {
+            if (u <= frames[0].u) return { ...frames[0] };
+            for (let i = 1; i < frames.length; i++) {
+                const a = frames[i - 1], b = frames[i];
+                if (u < b.u) {
+                    const e = (u - a.u) / (b.u - a.u), o = {};
+                    KEYS.forEach(k => o[k] = a[k] + (b[k] - a[k]) * e);
+                    return o;
+                }
+            }
+            return { ...frames[frames.length - 1] };
+        }
 
         function measure() {
             const y = window.scrollY;
             sections.forEach(s => { const r = s.el.getBoundingClientRect(); s.top = r.top + y; s.bottom = r.bottom + y; });
         }
-        function targetIndex() {
-            const anchor = window.scrollY + window.innerHeight * 0.5, zone = window.innerHeight * 0.45, n = sections.length;
+        // Position continue dans la page : k + fraction de la section k sous le milieu de l'écran
+        function scrollU() {
+            const anchor = window.scrollY + window.innerHeight * 0.5, n = sections.length;
             for (let k = 0; k < n; k++) {
                 const s = sections[k];
-                if (anchor < s.bottom || k === n - 1) {
-                    if (k < n - 1 && anchor > s.bottom - zone) return k + (anchor - (s.bottom - zone)) / (2 * zone);
-                    if (k > 0 && anchor < s.top + zone) return k - 1 + (anchor - (s.top - zone)) / (2 * zone);
-                    return k;
-                }
+                if (anchor < s.bottom || k === n - 1) return k + (anchor - s.top) / Math.max(1, s.bottom - s.top);
             }
             return 0;
         }
@@ -722,12 +816,8 @@
             renderer.setSize(w, h, false);
             const buf = renderer.getDrawingBufferSize(new THREE.Vector2());
             uniforms.uRes.value.copy(buf);
-                        measure();
+            measure();
         }
-        // Décalage écran : trou noir à droite du texte, centré pour le contact et sur mobile
-        const offsetFor = (s) => (isNarrow || s.pos === 'center') ? 0 : aspect * 0.5 * 0.5;
-        const distFor = (s) => s.shot.dist * (isNarrow ? (s.pos === 'center' ? 1.5 : 1.25) : 1);
-
         layout();
         window.addEventListener('resize', layout);
         new ResizeObserver(measure).observe(document.body);
@@ -738,54 +828,81 @@
             mouse.y = (e.clientY / window.innerHeight) * 2 - 1;
         }, { passive: true });
 
-        const lerp = THREE.MathUtils.lerp;
-        const smooth = (x) => x * x * (3 - 2 * x);
-        let cur = targetIndex(), last = performance.now(), t = 0;
-        const cam = { dist: distFor(sections[0]), incl: sections[0].shot.incl, zoom: sections[0].shot.zoom, off: offsetFor(sections[0]), bright: sections[0].shot.bright };
+        // Interface liée à la 3D : indice "défiler", télémétrie
+        const root = document.documentElement;
+        root.classList.add('has-bh');
+        const hud = document.getElementById('hud'), hudR = document.getElementById('hudR'),
+              hudT = document.getElementById('hudT'), hudLabelR = document.getElementById('hudLabelR');
+        const fr = (x, d) => x.toFixed(d).replace('.', ',');
+        let lastHud = 0, hudState = '';
+        function updateHud(r, dive) {
+            let label, rs, ts, warn;
+            if (dive > 0.5) { label = 'Position'; rs = 'au-delà de l\'horizon'; ts = '∞'; warn = true; }
+            else if (r < 1.1) { label = 'Distance'; rs = 'horizon'; ts = '∞'; warn = true; }
+            else { label = 'Distance'; rs = fr(r, 1) + ' Rₛ'; ts = '×' + fr(1 / Math.sqrt(1 - 1 / r), 2); warn = r < 3; }
+            const st = label + rs + ts + warn;
+            if (st === hudState) return;
+            hudState = st;
+            hudLabelR.textContent = label; hudR.textContent = rs; hudT.textContent = ts;
+            hud.classList.toggle('warn', warn);
+        }
+
+        let uS = scrollU(), lastU = uS, last = performance.now(), t = 0, phase = 0, flow = 0;
+        const P = sample(uS);
         const fwd = new THREE.Vector3(), right = new THREE.Vector3(), up = new THREE.Vector3(), worldUp = new THREE.Vector3(0, 1, 0);
         let frameTimes = [], lastAdjust = 0;
 
         function frame(now) {
             const dtMs = now - last, dt = Math.min(dtMs / 1000, 0.05); last = now;
             if (!reduceMotion) t += dt;
+            root.classList.toggle('scrolled', window.scrollY > 60);
 
-            const target = targetIndex();
-            cur += (target - cur) * (reduceMotion ? 1 : Math.min(1, dt * 3));
-            const n = sections.length, f = THREE.MathUtils.clamp(Math.floor(cur), 0, n - 1), to = Math.min(f + 1, n - 1);
-            const e = smooth(THREE.MathUtils.clamp(cur - f, 0, 1));
-            const A = sections[f], B = sections[to];
-            const k = Math.min(1, dt * 4);
-            cam.dist += (lerp(distFor(A), distFor(B), e) - cam.dist) * k;
-            cam.incl += (lerp(A.shot.incl, B.shot.incl, e) - cam.incl) * k;
-            cam.zoom += (lerp(A.shot.zoom, B.shot.zoom, e) - cam.zoom) * k;
-            cam.off  += (lerp(offsetFor(A), offsetFor(B), e) - cam.off) * k;
-            cam.bright += (lerp(A.shot.bright, B.shot.bright, e) * (isNarrow ? 0.6 : 1) - cam.bright) * k;
-            uniforms.uIntensity.value = cam.bright;
+            // progression lissée (un saut de navigation rejoue la chute en accéléré)
+            uS += (scrollU() - uS) * (reduceMotion ? 1 : Math.min(1, dt * 3.2));
+            const speed = dt > 0 ? Math.abs(uS - lastU) / dt : 0; lastU = uS;
+            const T = sample(uS), k = reduceMotion ? 1 : Math.min(1, dt * 6);
+            KEYS.forEach(q => P[q] += (T[q] - P[q]) * k);
+
+            const rPhys = Math.exp(P.lr);
+            // sur mobile on recule un peu tant qu'on est loin, pour que le trou noir tienne dans l'écran
+            const r = rPhys * (isNarrow ? 1 + 0.25 * THREE.MathUtils.clamp((rPhys - 5) / 20, 0, 1) : 1);
+            if (!reduceMotion) {
+                phase += dt * 0.9 / Math.pow(r, 1.5);          // on est entraîné dans la rotation du disque
+                flow += dt * (0.35 + Math.min(speed * 2.5, 2.5)); // le tunnel accélère quand on défile
+            }
 
             mouseS.x += (mouse.x - mouseS.x) * Math.min(1, dt * 2);
             mouseS.y += (mouse.y - mouseS.y) * Math.min(1, dt * 2);
 
-            // orbite lente + parallaxe souris
-            const yaw = t * 0.03 + cur * 0.35 + mouseS.x * 0.12;
-            const incl = THREE.MathUtils.degToRad(cam.incl + mouseS.y * 3);
+            // spirale : l'angle avance avec la descente
+            const yaw = t * 0.02 + uS * 0.5 + phase + mouseS.x * 0.12;
+            const incl = THREE.MathUtils.degToRad(P.incl + mouseS.y * 3);
             const p = uniforms.uCamPos.value.set(
-                Math.sin(yaw) * Math.cos(incl) * cam.dist,
-                Math.sin(incl) * cam.dist,
-                Math.cos(yaw) * Math.cos(incl) * cam.dist
+                Math.sin(yaw) * Math.cos(incl) * r,
+                Math.sin(incl) * r,
+                Math.cos(yaw) * Math.cos(incl) * r
             );
             fwd.copy(p).negate().normalize();
             right.crossVectors(fwd, worldUp).normalize();
             up.crossVectors(right, fwd).normalize();
-            // léger roulis pour un cadrage moins "plat"
-            const roll = -0.12;
+            // léger roulis, qui s'accentue à l'approche
+            const roll = -0.12 - 0.5 * THREE.MathUtils.clamp((6 - r) / 5, 0, 1);
             uniforms.uCamRight.value.copy(right).multiplyScalar(Math.cos(roll)).addScaledVector(up, Math.sin(roll));
             uniforms.uCamUp.value.copy(up).multiplyScalar(Math.cos(roll)).addScaledVector(right, -Math.sin(roll));
             uniforms.uCamFwd.value.copy(fwd);
-            uniforms.uZoom.value = cam.zoom;
-            uniforms.uOffset.value.set(cam.off, 0);
+            uniforms.uZoom.value = P.zoom;
+            uniforms.uOffset.value.set(isNarrow ? 0 : aspect * 0.25 * P.off, 0);
+            uniforms.uIntensity.value = P.bright * (isNarrow ? 0.6 : 1);
+            uniforms.uDive.value = THREE.MathUtils.clamp(P.dive, 0, 1);
+            const exit = Math.max(0, P.exit) * (aspect < 1 ? 0.6 : 1);
+            uniforms.uExit.value = exit;
+            uniforms.uTunnel.value = (isNarrow ? 0.5 : 0.7) * (1 - 0.4 * Math.min(1, exit / 0.45));
+            uniforms.uFlow.value = flow % 1000;
             uniforms.uTime.value = t;
 
             renderer.render(scene, camera);
+
+            if (now - lastHud > 120) { lastHud = now; updateHud(rPhys, P.dive); }
 
             // ajuste la résolution toutes les ~1,5 s selon la fluidité
             frameTimes.push(dtMs);
