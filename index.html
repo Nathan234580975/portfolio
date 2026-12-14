@@ -62,6 +62,8 @@
             position: relative; width: 9px; height: 9px; border-radius: 50%; padding: 0; cursor: pointer;
             background: transparent; border: 1px solid rgba(0, 242, 254, 0.6); transition: all .25s;
         }
+        .nav-dot { box-shadow: 0 0 0 3px rgba(5, 7, 12, 0.55); }
+        .contact .col > *:not(.btns) { text-shadow: 0 2px 18px rgba(0, 0, 0, 0.9), 0 0 4px rgba(0, 0, 0, 0.8); }
         .nav-dot.active, .nav-dot:hover { background: var(--cyan); box-shadow: 0 0 10px var(--cyan); }
         .nav-dot::after {
             content: attr(data-label); position: absolute; right: 20px; top: 50%; transform: translateY(-50%);
@@ -183,6 +185,28 @@
         .contact-loc { margin-top: 18px; font-family: var(--mono); font-size: 0.78rem; letter-spacing: 2px; color: var(--dim); text-transform: uppercase; }
         footer { position: relative; z-index: 1; text-align: center; padding: 0 7vw 30px; font-family: var(--mono); font-size: 0.72rem; letter-spacing: 2px; color: var(--dim); }
 
+        /* --- PLONGÉE : indice de défilement + télémétrie --- */
+        .hero { position: relative; }
+        .scroll-cue {
+            position: absolute; left: 50%; bottom: 28px; transform: translateX(-50%);
+            display: none; flex-direction: column; align-items: center; gap: 10px;
+            font-family: var(--mono); font-size: 0.72rem; letter-spacing: 3px; text-transform: uppercase;
+            color: var(--dim); transition: opacity .5s; pointer-events: none;
+        }
+        .scroll-cue i { width: 1px; height: 38px; background: linear-gradient(var(--cyan), transparent); transform-origin: top; animation: cue 2s ease-in-out infinite; }
+        @keyframes cue { 0% { transform: scaleY(0); opacity: 1; } 55% { transform: scaleY(1); opacity: 1; } 100% { transform: scaleY(1); opacity: 0; } }
+        .has-bh .scroll-cue { display: flex; }
+        .scrolled .scroll-cue { opacity: 0; }
+
+        .hud {
+            position: fixed; right: 7vw; bottom: 22px; z-index: 20; display: none; gap: 26px;
+            font-family: var(--mono); font-size: 0.72rem; letter-spacing: 2px; text-transform: uppercase;
+            color: var(--dim); pointer-events: none; text-shadow: 0 0 10px rgba(0, 0, 0, 0.9);
+        }
+        .has-bh .hud { display: flex; }
+        .hud b { font-weight: normal; color: var(--cyan); margin-left: 8px; transition: color .4s; }
+        .hud.warn b { color: #ff4fa3; }
+
         /* --- REVEAL --- */
         .reveal { opacity: 0; transform: translateY(24px); transition: opacity .8s ease, transform .8s cubic-bezier(.2,.8,.2,1); }
         .reveal.in { opacity: 1; transform: none; }
@@ -196,7 +220,10 @@
             .pillar { grid-template-columns: 1fr; gap: 4px; }
             .modules { grid-template-columns: 1fr; }
             .topbar { padding: 16px 6vw; }
+            .scroll-cue { bottom: 14px; }
+            .scroll-cue span { display: none; }
         }
+        @media (max-width: 1199px), (max-height: 680px) { .has-bh .hud { display: none; } }
         @media (prefers-reduced-motion: reduce) {
             html { scroll-behavior: auto; }
             .reveal { opacity: 1; transform: none; transition: none; }
@@ -215,6 +242,11 @@
 
     <nav class="nav-dots" id="navDots" aria-label="Sections"></nav>
 
+    <div class="hud" id="hud" aria-hidden="true">
+        <div><span id="hudLabelR">Distance</span><b id="hudR">34,0 Rₛ</b></div>
+        <div>Dilatation du temps<b id="hudT">×1,02</b></div>
+    </div>
+
     <main>
         <!-- 01 — ACCUEIL -->
         <section class="section hero" id="accueil" data-label="Accueil" data-shape="neural" data-pos="right" data-spin="1">
@@ -229,6 +261,7 @@
                 </div>
                 <div class="hero-meta">Douala, Kotto — Cameroun</div>
             </div>
+            <div class="scroll-cue" aria-hidden="true"><span>Défiler pour plonger</span><i></i></div>
         </section>
 
         <!-- 02 — PROFIL -->
@@ -534,354 +567,257 @@
         updateDots();
     </script>
 
-    <!-- ============ SCÈNE 3D : un nuage de particules qui change de forme à chaque section ============ -->
+    <!-- ============ SCÈNE 3D : trou noir avec lentille gravitationnelle (ray marching) ============ -->
     <script type="module">
         import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
 
         const canvas = document.getElementById('bg');
         const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        const isSmall = Math.min(window.innerWidth, window.innerHeight) < 600 || (navigator.hardwareConcurrency || 4) <= 4;
-        const COUNT = isSmall ? 24000 : 56000;
+        const isSmall = Math.min(window.innerWidth, window.innerHeight) < 600;
 
         let renderer;
         try {
-            renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: true, powerPreference: 'high-performance' });
+            renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: 'high-performance' });
         } catch (e) {
             document.documentElement.classList.add('no-webgl');
             throw e;
         }
-        const DPR = Math.min(window.devicePixelRatio || 1, isSmall ? 1.5 : 1.75);
-        renderer.setPixelRatio(DPR);
+        // Résolution dynamique : on calcule moins de pixels si la machine peine (le rendu est doux, ça ne se voit pas)
+        let scale = isSmall ? 0.45 : 0.6;
+        const MIN_SCALE = 0.3, MAX_SCALE = isSmall ? 0.6 : 0.85;
+        renderer.setPixelRatio(scale);
         renderer.setSize(window.innerWidth, window.innerHeight, false);
-        renderer.setClearColor(0x000000, 0);
 
         const scene = new THREE.Scene();
-        const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 200);
-        camera.position.z = 28;
-
-        // ---------- Générateurs de formes (x, y, z, flux) ----------
-        // "flux" (0..1) sert à faire courir une impulsion lumineuse le long de la forme.
-        const rnd = Math.random;
-        const gauss = () => { let u = 0, v = 0; while (!u) u = rnd(); while (!v) v = rnd(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
-
-        function shapeNeural(N) {
-            // Réseau de neurones : couches de nœuds disposés en anneaux, reliés entre eux
-            const layers = [5, 9, 9, 6, 3], L = layers.length, nodes = [], edges = [];
-            layers.forEach((n, l) => {
-                const x = -6.5 + (13 / (L - 1)) * l, r = 0.8 + n * 0.36;
-                for (let k = 0; k < n; k++) {
-                    const a = (k / n) * Math.PI * 2 + l * 0.4;
-                    nodes.push({ x, y: Math.cos(a) * r, z: Math.sin(a) * r, l });
-                }
-            });
-            for (const a of nodes) for (const b of nodes) if (b.l === a.l + 1) edges.push([a, b]);
-            const out = new Float32Array(N * 4);
-            for (let i = 0; i < N; i++) {
-                let x, y, z, f;
-                if (rnd() < 0.3) {
-                    const n = nodes[(rnd() * nodes.length) | 0];
-                    x = n.x + gauss() * 0.2; y = n.y + gauss() * 0.2; z = n.z + gauss() * 0.2; f = n.l / (L - 1);
-                } else {
-                    const [a, b] = edges[(rnd() * edges.length) | 0], t = rnd();
-                    x = a.x + (b.x - a.x) * t; y = a.y + (b.y - a.y) * t; z = a.z + (b.z - a.z) * t;
-                    x += gauss() * 0.03; y += gauss() * 0.03; z += gauss() * 0.03; f = (a.l + t) / (L - 1);
-                }
-                out.set([x, y, z, f], i * 4);
-            }
-            return out;
-        }
-
-        function shapeOrb(N) {
-            // Globe "scanné" en anneaux de latitude + nébuleuse intérieure + anneau incliné
-            const out = new Float32Array(N * 4), rings = 44, R = 6.2, tilt = 0.45;
-            for (let i = 0; i < N; i++) {
-                const k = rnd();
-                let x, y, z, f;
-                if (k < 0.72) {
-                    let j; do { j = (rnd() * rings) | 0; } while (rnd() > Math.sin(Math.PI * (j + 0.5) / rings));
-                    const phi = Math.PI * (j + 0.5) / rings, th = rnd() * Math.PI * 2, r = R + gauss() * 0.04;
-                    x = r * Math.sin(phi) * Math.cos(th); y = r * Math.cos(phi); z = r * Math.sin(phi) * Math.sin(th); f = j / rings;
-                } else if (k < 0.86) {
-                    const r = R * 0.85 * Math.cbrt(rnd()), th = rnd() * Math.PI * 2, ph = Math.acos(2 * rnd() - 1);
-                    x = r * Math.sin(ph) * Math.cos(th); y = r * Math.cos(ph); z = r * Math.sin(ph) * Math.sin(th); f = -1;
-                } else {
-                    const th = rnd() * Math.PI * 2, r = 8.4 + gauss() * 0.25;
-                    const px = Math.cos(th) * r, pz = Math.sin(th) * r, py = gauss() * 0.06;
-                    x = px; y = py * Math.cos(tilt) - pz * Math.sin(tilt); z = py * Math.sin(tilt) + pz * Math.cos(tilt); f = th / (Math.PI * 2);
-                }
-                out.set([x, y, z, f], i * 4);
-            }
-            return out;
-        }
-
-        function shapeECG(N) {
-            // Électrocardiogramme en 3D : plusieurs tracés en profondeur, échantillonnés à longueur d'arc constante
-            const beat = u => 0.12 * Math.exp(-(((u - 0.18) / 0.035) ** 2)) - 0.15 * Math.exp(-(((u - 0.36) / 0.012) ** 2))
-                + 1.0 * Math.exp(-(((u - 0.40) / 0.014) ** 2)) - 0.25 * Math.exp(-(((u - 0.44) / 0.014) ** 2))
-                + 0.28 * Math.exp(-(((u - 0.66) / 0.06) ** 2));
-            const X0 = -7.5, X1 = 7.5, beats = 2.2, S = 3000, pts = [], cum = [0];
-            for (let s = 0; s <= S; s++) {
-                const x = X0 + (X1 - X0) * s / S, u = ((x - X0) / (X1 - X0) * beats + 0.35) % 1;
-                pts.push([x, beat(u) * 4.4 - 0.8]);
-                if (s) { const dx = pts[s][0] - pts[s - 1][0], dy = pts[s][1] - pts[s - 1][1]; cum.push(cum[s - 1] + Math.hypot(dx, dy)); }
-            }
-            const total = cum[S], traces = 3, out = new Float32Array(N * 4);
-            for (let i = 0; i < N; i++) {
-                let x, y, z, f;
-                if (rnd() < 0.8) {
-                    const target = rnd() * total;
-                    let lo = 0, hi = S;
-                    while (lo < hi) { const m = (lo + hi) >> 1; if (cum[m] < target) lo = m + 1; else hi = m; }
-                    const tr = (rnd() ** 2.2 * traces) | 0;           // le tracé avant est le plus dense, deux échos derrière
-                    const amp = 1 - tr * 0.22;
-                    x = pts[lo][0]; y = (pts[lo][1] + 0.8) * amp - 0.8 + gauss() * 0.035; z = 1.2 - tr * 1.4 + gauss() * 0.04;
-                    f = (x - X0) / (X1 - X0);
-                } else {
-                    // grille de moniteur au sol
-                    const gx = rnd() < 0.5;
-                    x = gx ? X0 + rnd() * (X1 - X0) : X0 + Math.round(rnd() * 12) * (X1 - X0) / 12;
-                    z = gx ? 2.2 - Math.round(rnd() * 6) * 0.9 : 2.2 - rnd() * 5.4;
-                    y = -2.6; f = -1;
-                }
-                // légère inclinaison pour montrer la profondeur
-                const a = 0.22, yy = y * Math.cos(a) - z * Math.sin(a), zz = y * Math.sin(a) + z * Math.cos(a);
-                out.set([x, yy, zz, f], i * 4);
-            }
-            return out;
-        }
-
-        function shapeHelix(N) {
-            // Double hélice : brins, barreaux, poussière autour
-            const out = new Float32Array(N * 4), H = 7, R = 2.6, turns = 2.3, rungs = 30, tilt = 0.32;
-            for (let i = 0; i < N; i++) {
-                const k = rnd();
-                let x, y, z, f;
-                if (k < 0.58) {
-                    const t = rnd(), a = t * turns * Math.PI * 2 + (rnd() < 0.5 ? 0 : Math.PI);
-                    x = Math.cos(a) * R + gauss() * 0.07; z = Math.sin(a) * R + gauss() * 0.07; y = -H + 2 * H * t; f = t;
-                } else if (k < 0.9) {
-                    const j = (rnd() * rungs) | 0, t = (j + 0.5) / rungs, a = t * turns * Math.PI * 2, s = rnd() * 2 - 1;
-                    x = Math.cos(a) * R * s; z = Math.sin(a) * R * s; y = -H + 2 * H * t + gauss() * 0.03; f = t;
-                } else {
-                    const a = rnd() * Math.PI * 2, r = 3.5 + rnd() * 2.5;
-                    x = Math.cos(a) * r; z = Math.sin(a) * r; y = -H + 2 * H * rnd(); f = -1;
-                }
-                const xx = x * Math.cos(tilt) - y * Math.sin(tilt), yy = x * Math.sin(tilt) + y * Math.cos(tilt);
-                out.set([xx, yy, z, f], i * 4);
-            }
-            return out;
-        }
-
-        function shapeTerrain(N) {
-            // Paysage de données : maillage ondulé vu en plongée
-            const out = new Float32Array(N * 4), W = 8, D = 5.5, step = 0.55, a = 0.62;
-            const h = (x, z) => 1.0 * Math.sin(x * 0.45) * Math.cos(z * 0.55) + 0.45 * Math.sin(x * 0.95 + z * 0.7)
-                + 1.8 * Math.exp(-(((x - 2.5) ** 2) + ((z + 1) ** 2)) / 5) - 1.0 * Math.exp(-(((x + 3) ** 2) + ((z - 1.5) ** 2)) / 6);
-            const maxR = Math.hypot(W, D);
-            for (let i = 0; i < N; i++) {
-                let x, z;
-                if (rnd() < 0.5) { x = -W + rnd() * 2 * W; z = -D + Math.round(rnd() * (2 * D / step)) * step; }
-                else { z = -D + rnd() * 2 * D; x = -W + Math.round(rnd() * (2 * W / step)) * step; }
-                const y = h(x, z) - 0.5;
-                const yy = y * Math.cos(a) - z * Math.sin(a), zz = y * Math.sin(a) + z * Math.cos(a);
-                out.set([x, yy, zz, Math.hypot(x, z) / maxR], i * 4);
-            }
-            return out;
-        }
-
-        function shapeLattice(N) {
-            // Structure géodésique : deux icosaèdres imbriqués (arêtes + sommets)
-            const edgesOf = (geo) => {
-                const p = geo.attributes.position, map = new Map(), verts = [];
-                const key = (i) => [p.getX(i), p.getY(i), p.getZ(i)].map(v => v.toFixed(3)).join(',');
-                for (let i = 0; i < p.count; i += 3) for (const [m, n] of [[i, i + 1], [i + 1, i + 2], [i + 2, i]]) {
-                    const ka = key(m), kb = key(n), k = ka < kb ? ka + '|' + kb : kb + '|' + ka;
-                    if (!map.has(k)) map.set(k, [[p.getX(m), p.getY(m), p.getZ(m)], [p.getX(n), p.getY(n), p.getZ(n)]]);
-                    verts.push([p.getX(m), p.getY(m), p.getZ(m)]);
-                }
-                return { edges: [...map.values()], verts };
-            };
-            const outer = edgesOf(new THREE.IcosahedronGeometry(6.6, 1)), inner = edgesOf(new THREE.IcosahedronGeometry(3.2, 0));
-            const out = new Float32Array(N * 4);
-            for (let i = 0; i < N; i++) {
-                const set = rnd() < 0.78 ? outer : inner;
-                let x, y, z;
-                if (rnd() < 0.1) {
-                    const v = set.verts[(rnd() * set.verts.length) | 0];
-                    x = v[0] + gauss() * 0.2; y = v[1] + gauss() * 0.2; z = v[2] + gauss() * 0.2;
-                } else {
-                    const [a, b] = set.edges[(rnd() * set.edges.length) | 0], t = rnd();
-                    x = a[0] + (b[0] - a[0]) * t + gauss() * 0.025; y = a[1] + (b[1] - a[1]) * t + gauss() * 0.025; z = a[2] + (b[2] - a[2]) * t + gauss() * 0.025;
-                }
-                out.set([x, y, z, (y + 6.6) / 13.2], i * 4);
-            }
-            return out;
-        }
-
-        function shapeTorus(N) {
-            // Portail : anneau dense + halo d'orbites, face à la caméra (encadre le bloc contact)
-            const out = new Float32Array(N * 4), R = 9.6;
-            for (let i = 0; i < N; i++) {
-                const th = rnd() * Math.PI * 2;
-                let r, depth, f = th / (Math.PI * 2);
-                if (rnd() < 0.7) {
-                    const ph = rnd() * Math.PI * 2, tr = 0.55 * Math.sqrt(rnd());
-                    r = R + Math.cos(ph) * tr; depth = Math.sin(ph) * tr;
-                } else {
-                    r = R + 1.2 + Math.abs(gauss()) * 1.6; depth = gauss() * 0.4; f = -1;
-                }
-                out.set([Math.cos(th) * r * 1.32, Math.sin(th) * r, depth, f], i * 4);
-            }
-            return out;
-        }
-
-        const SHAPES = { neural: shapeNeural, orb: shapeOrb, ecg: shapeECG, helix: shapeHelix, terrain: shapeTerrain, lattice: shapeLattice, torus: shapeTorus };
-        const shapeAttr = {};
-        const getShape = (name) => shapeAttr[name] || (shapeAttr[name] = new THREE.BufferAttribute(SHAPES[name](COUNT), 4));
-
-        // ---------- Géométrie & shader ----------
-        const geo = new THREE.BufferGeometry();
-        const rand = new Float32Array(COUNT * 3);
-        for (let i = 0; i < rand.length; i++) rand[i] = rnd();
-        const randAttr = new THREE.BufferAttribute(rand, 3);
-        geo.setAttribute('position', randAttr); // requis par three.js pour le nombre de points ; non utilisé dans le shader
-        geo.setAttribute('aRand', randAttr);
+        const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
 
         const uniforms = {
-            uMorph: { value: 0 }, uTime: { value: 0 }, uSize: { value: isSmall ? 2.6 : 2.2 },
-            uPixelRatio: { value: DPR }, uMotion: { value: reduceMotion ? 0 : 1 }, uIntensity: { value: 1 },
-            uColorA: { value: new THREE.Color(0x00f2fe) }, uColorB: { value: new THREE.Color(0xff007f) }
+            uRes: { value: new THREE.Vector2() },
+            uTime: { value: 0 },
+            uCamPos: { value: new THREE.Vector3(0, 2, 30) },
+            uCamRight: { value: new THREE.Vector3(1, 0, 0) },
+            uCamUp: { value: new THREE.Vector3(0, 1, 0) },
+            uCamFwd: { value: new THREE.Vector3(0, 0, -1) },
+            uOffset: { value: new THREE.Vector2(0, 0) },
+            uIntensity: { value: 1 },
+            uZoom: { value: 1.8 },
+            uDive: { value: 0 },     // 0 = dehors, 1 = horizon franchi
+            uExit: { value: 0 },     // rayon de l'ouverture au bout du tunnel
+            uFlow: { value: 0 },     // défilement du tunnel (accéléré par le scroll)
+            uTunnel: { value: 0.7 }
         };
 
         const material = new THREE.ShaderMaterial({
-            uniforms, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+            uniforms, depthTest: false, depthWrite: false,
             vertexShader: /* glsl */`
-                attribute vec4 aFrom;
-                attribute vec4 aTo;
-                attribute vec3 aRand;
-                uniform float uMorph, uTime, uSize, uPixelRatio, uMotion, uIntensity;
-                uniform vec3 uColorA, uColorB;
-                varying vec3 vColor;
-                varying float vAlpha;
+                void main() { gl_Position = vec4(position.xy, 0.0, 1.0); }`,
+            fragmentShader: /* glsl */`
+                precision highp float;
+                uniform vec2 uRes, uOffset;
+                uniform float uTime, uIntensity, uZoom, uDive, uExit, uFlow, uTunnel;
+                uniform vec3 uCamPos, uCamRight, uCamUp, uCamFwd;
+
+                const vec3 CYAN = vec3(0.0, 0.95, 1.0);
+                const vec3 PINK = vec3(1.0, 0.0, 0.5);
+                const float DISK_IN = 2.6;   // rayon de Schwarzschild = 1
+                const float DISK_OUT = 11.0;
+
+                float hash(vec3 p) { p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+                float noise(vec3 x) {
+                    vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f);
+                    return mix(mix(mix(hash(i), hash(i + vec3(1,0,0)), f.x), mix(hash(i + vec3(0,1,0)), hash(i + vec3(1,1,0)), f.x), f.y),
+                               mix(mix(hash(i + vec3(0,0,1)), hash(i + vec3(1,0,1)), f.x), mix(hash(i + vec3(0,1,1)), hash(i + vec3(1,1,1)), f.x), f.y), f.z);
+                }
+                float fbm(vec3 p) { float v = 0.0, a = 0.5; for (int i = 0; i < 4; i++) { v += a * noise(p); p *= 2.03; a *= 0.5; } return v; }
+
+                // Ciel : étoiles + nébuleuse très discrète, vus à travers la lentille
+                vec3 sky(vec3 d) {
+                    vec3 col = vec3(0.0);
+                    for (int l = 0; l < 2; l++) {
+                        float k = l == 0 ? 90.0 : 190.0;
+                        vec3 p = d * k, c = floor(p), f = fract(p) - 0.5;
+                        float h = hash(c + float(l) * 13.1);
+                        if (h > 0.965) {
+                            vec3 o = vec3(hash(c + 1.7), hash(c + 3.1), hash(c + 5.3)) - 0.5;
+                            float s = length(f - o * 0.6);
+                            float b = smoothstep(0.09, 0.0, s) * (h - 0.965) * 30.0;
+                            col += b * mix(vec3(0.75, 0.9, 1.0), vec3(1.0, 0.75, 0.9), hash(c + 7.7)) * (l == 0 ? 1.0 : 0.6);
+                        }
+                    }
+                    float n = fbm(d * 2.2 + 3.0);
+                    col += (CYAN * 0.5 + vec3(0.0, 0.1, 0.25)) * smoothstep(0.45, 0.85, n) * 0.05;
+                    col += PINK * smoothstep(0.55, 0.9, fbm(d * 1.6 - 7.0)) * 0.035;
+                    return col;
+                }
+
+                // Disque d'accrétion : rotation différentielle, effet Doppler (côté qui approche plus brillant et plus cyan)
+                vec4 disk(vec3 p, vec3 rayDir) {
+                    float r = length(p.xz);
+                    if (r < DISK_IN || r > DISK_OUT) return vec4(0.0);
+                    float omega = 1.6 / pow(r, 1.5);
+                    float ang = atan(p.z, p.x) + uTime * omega;
+                    vec3 q = vec3(cos(ang) * r, sin(ang) * r, r * 0.35);
+                    float turb = fbm(q * 0.9) * 0.65 + fbm(vec3(r * 3.0, ang * 2.0, 1.0)) * 0.45;
+                    float profile = pow(DISK_IN / r, 1.6) * smoothstep(DISK_IN, DISK_IN + 0.6, r) * smoothstep(DISK_OUT, DISK_OUT - 3.5, r);
+                    float t = clamp((r - DISK_IN) / (DISK_OUT - DISK_IN), 0.0, 1.0);
+                    vec3 base = mix(mix(vec3(0.85, 1.0, 1.0), CYAN, smoothstep(0.0, 0.25, t)), PINK, smoothstep(0.25, 0.9, t));
+
+                    vec3 orbit = normalize(vec3(-p.z, 0.0, p.x));
+                    float v = sqrt(0.5 / r);
+                    float dop = 1.0 + 1.6 * v * dot(orbit, -rayDir);
+                    float beam = pow(max(dop, 0.05), 3.0);
+                    vec3 col = mix(base, dop > 1.0 ? vec3(0.8, 1.0, 1.0) : PINK, clamp(abs(dop - 1.0) * 0.8, 0.0, 0.6));
+
+                    float density = profile * (0.35 + turb);
+                    float a = clamp(density * 1.4, 0.0, 0.95);
+                    return vec4(col * density * beam * 2.2, a);
+                }
+
+                // Vue extérieure : rayons courbés par le trou noir
+                vec3 blackHole(vec2 uv) {
+                    vec3 dir = normalize(uCamFwd * uZoom + uCamRight * uv.x + uCamUp * uv.y);
+                    vec3 pos = uCamPos, vel = dir;
+                    vec3 hv = cross(pos, vel);
+                    float h2 = dot(hv, hv);
+
+                    vec3 col = vec3(0.0);
+                    float alpha = 0.0, glow = 0.0;
+                    bool captured = false;
+
+                    for (int i = 0; i < 140; i++) {
+                        float r2 = dot(pos, pos), r = sqrt(r2);
+                        if (r < 1.0) { captured = true; break; }
+                        if (r > 45.0 && dot(pos, vel) > 0.0) break;
+                        float dt = clamp(0.09 * r, 0.03, 1.4);
+                        vec3 acc = -1.5 * h2 * pos / (r2 * r2 * r);   // courbure de la lumière (Schwarzschild)
+                        vec3 prev = pos;
+                        vel += acc * dt;
+                        pos += vel * dt;
+                        glow += dt * exp(-(r - 1.3) * 2.2) * 0.06;
+                        if (prev.y * pos.y < 0.0) {
+                            vec3 hit = mix(prev, pos, prev.y / (prev.y - pos.y));
+                            vec4 d = disk(hit, normalize(vel));
+                            col += (1.0 - alpha) * d.rgb;
+                            alpha += (1.0 - alpha) * d.a;
+                            if (alpha > 0.97) break;
+                        }
+                    }
+                    if (!captured) col += (1.0 - alpha) * sky(normalize(vel));
+                    col += (captured ? glow * 0.12 : glow) * mix(CYAN, vec3(1.0), 0.3) * (1.0 - alpha * 0.5);
+                    return col;
+                }
+
+                // Vue intérieure : tunnel de lumière étirée, et au bout un autre univers
+                vec3 tunnel(vec2 uv) {
+                    float r = max(length(uv), 1e-3);
+                    float z = 0.42 / r;                                   // profondeur dans le tunnel
+                    float tw = atan(uv.y, uv.x) + z * 0.22 - uFlow * 0.08; // torsion
+                    vec2 cs = vec2(cos(tw), sin(tw));
+                    float w = z * 0.55 + uFlow;
+                    float n = fbm(vec3(cs * 6.0, w));
+                    float streak = smoothstep(0.52, 0.92, n);
+                    vec3 c = mix(CYAN, PINK, smoothstep(0.35, 0.65, fbm(vec3(cs * 1.6, w * 0.3 + 11.0))));
+                    vec3 col = c * (streak * 1.4 + n * 0.15) * exp(-z * 0.3);
+
+                    if (uExit > 0.0) {
+                        vec3 d = normalize(vec3(uv, 1.1));
+                        vec3 beyond = sky(d) * 1.8
+                            + mix(vec3(0.25, 0.1, 0.5), CYAN * 0.6, smoothstep(0.3, 0.8, fbm(d * 2.5 + 4.0))) * smoothstep(0.4, 0.9, fbm(d * 1.5 + uTime * 0.02)) * 0.22;
+                        col = mix(col, beyond, smoothstep(uExit + 0.015, uExit - 0.015, r));
+                        col += exp(-abs(r - uExit) * 45.0) * mix(vec3(1.0), CYAN, 0.5) * 0.45;
+                    }
+                    return col;
+                }
+
                 void main() {
-                    // morph décalé par particule : la forme se dissout puis se recompose
-                    float m = clamp((uMorph - aRand.x * 0.35) / 0.65, 0.0, 1.0);
-                    m = m * m * (3.0 - 2.0 * m);
-                    vec3 p = mix(aFrom.xyz, aTo.xyz, m);
-                    float flowCoord = mix(aFrom.w, aTo.w, step(0.5, m));
-                    vec3 dir = normalize(aRand * 2.0 - 1.0 + 1e-4);
-                    p += dir * sin(3.14159 * m) * (1.2 + aRand.y * 3.0);
-
-                    float ph = aRand.z * 6.2831;
-                    p += uMotion * 0.07 * vec3(sin(uTime * 0.7 + ph + p.y * 0.5), cos(uTime * 0.6 + ph + p.x * 0.4), sin(uTime * 0.5 + ph * 1.3));
-
-                    vec4 mv = modelViewMatrix * vec4(p, 1.0);
-                    gl_Position = projectionMatrix * mv;
-
-                    // impulsion lumineuse qui parcourt la forme
-                    float pulse = 0.0;
-                    if (flowCoord >= 0.0) {
-                        float f = fract(uTime * 0.16 - flowCoord);
-                        pulse = smoothstep(0.14, 0.0, f) * uMotion;
+                    vec2 uv0 = (gl_FragCoord.xy - 0.5 * uRes) / uRes.y;
+                    vec3 col = vec3(0.0);
+                    if (uDive < 0.999) col = blackHole(uv0 - uOffset) * uIntensity;
+                    if (uDive > 0.001) {
+                        // l'intérieur s'ouvre depuis le centre de l'écran
+                        float reveal = 1.0 - smoothstep(uDive * 1.5 - 0.35, uDive * 1.5, length(uv0));
+                        col = mix(col, tunnel(uv0) * uTunnel, reveal);
                     }
 
-                    float size = uSize * (0.5 + aRand.y * 0.9) * (1.0 + pulse * 0.7);
-                    gl_PointSize = size * uPixelRatio * (28.0 / -mv.z);
 
-                    float hue = smoothstep(0.62, 1.0, fract(aRand.x * 7.31) + p.y * 0.025);
-                    vColor = mix(mix(uColorA, uColorB, hue), vec3(0.85, 1.0, 1.0), pulse * 0.45);
-                    vAlpha = (0.2 + aRand.y * 0.28 + pulse * 0.32) * uIntensity;
-                }`,
-            fragmentShader: /* glsl */`
-                varying vec3 vColor;
-                varying float vAlpha;
-                void main() {
-                    float d = length(gl_PointCoord - 0.5);
-                    float a = smoothstep(0.5, 0.05, d);
-                    a = a * a * vAlpha;
-                    if (a < 0.004) discard;
-                    gl_FragColor = vec4(vColor, a);
+                    col = 1.0 - exp(-col * 1.3);                 // tone mapping doux
+                    col = pow(col, vec3(0.9));
+                    // vignette + fond du site
+                    vec2 sv = gl_FragCoord.xy / uRes - 0.5;
+                    col *= 1.0 - dot(sv, sv) * 0.6;
+                    col += vec3(0.02, 0.027, 0.047) * (1.0 - col);
+                    gl_FragColor = vec4(col, 1.0);
                 }`
         });
+        scene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), material));
 
-        const points = new THREE.Points(geo, material);
-        points.frustumCulled = false;
-        const pivot = new THREE.Group();   // position / échelle / parallaxe
-        const spinner = new THREE.Group(); // rotation lente propre à certaines formes
-        spinner.add(points); pivot.add(spinner); scene.add(pivot);
+        // ---------- La plongée : un seul trajet continu, piloté par le défilement ----------
+        // Chaque section est une étape de la chute. r : distance au trou noir (en rayons de Schwarzschild),
+        // incl : élévation au-dessus du disque (degrés), zoom : focale (plus petit = plus grand angle),
+        // off : décalage vers la droite (0..1), bright : intensité, dive : franchissement de l'horizon, exit : ouverture du tunnel
+        const JOURNEY = {
+            accueil:     { r: 34,  incl: 8,  zoom: 1.9,  off: 1,    bright: 1 },
+            profil:      { r: 25,  incl: 20, zoom: 1.85, off: 1,    bright: 0.9 },
+            iryosoft:    { r: 18,  incl: 4,  zoom: 1.75, off: 1,    bright: 0.85 },
+            experience:  { r: 13,  incl: 30, zoom: 1.6,  off: 0.95, bright: 0.8 },
+            projets:     { r: 9.5, incl: 58, zoom: 1.4,  off: 0.85, bright: 0.72 },
+            formation:   { r: 7.5, incl: 16, zoom: 1.2,  off: 0.6,  bright: 0.65 },
+            competences: { r: 5.5, incl: 11, zoom: 1.0,  off: 0.25, bright: 0.6 },
+            contact:     { r: 1.03, incl: 14, zoom: 0.5, off: 0,    bright: 0.8, dive: 1, exit: 0.45 }
+        };
+        const KEYS = ['lr', 'incl', 'zoom', 'off', 'bright', 'dive', 'exit'];
+        const key = (u, s) => ({ u, lr: Math.log(s.r), incl: s.incl, zoom: s.zoom, off: s.off, bright: s.bright, dive: s.dive || 0, exit: s.exit || 0 });
 
-        // ---------- Poussière de fond (profondeur, réagit au scroll) ----------
-        const DUST = isSmall ? 700 : 1600;
-        const dustPos = new Float32Array(DUST * 3);
-        for (let i = 0; i < DUST; i++) dustPos.set([(rnd() - 0.5) * 80, (rnd() - 0.5) * 60, -45 + rnd() * 55], i * 3);
-        const dustGeo = new THREE.BufferGeometry();
-        dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPos, 3));
-        const dustMat = new THREE.ShaderMaterial({
-            uniforms: { uScroll: { value: 0 }, uPixelRatio: { value: DPR } },
-            transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
-            vertexShader: /* glsl */`
-                uniform float uScroll, uPixelRatio;
-                varying float vA;
-                void main() {
-                    vec3 p = position;
-                    p.y = mod(p.y + uScroll * (0.4 + (p.z + 45.0) / 55.0), 60.0) - 30.0;
-                    vec4 mv = modelViewMatrix * vec4(p, 1.0);
-                    gl_Position = projectionMatrix * mv;
-                    gl_PointSize = 1.6 * uPixelRatio * (28.0 / -mv.z);
-                    vA = 0.35 * smoothstep(80.0, 20.0, -mv.z);
-                }`,
-            fragmentShader: /* glsl */`
-                varying float vA;
-                void main() {
-                    float d = length(gl_PointCoord - 0.5);
-                    gl_FragColor = vec4(vec3(0.6, 0.85, 1.0), smoothstep(0.5, 0.0, d) * vA);
-                }`
+        const sections = [...document.querySelectorAll('main > section[id]')].map(el => ({ el, top: 0, bottom: 0 }));
+        const frames = [];
+        sections.forEach((s, k) => {
+            const id = s.el.id;
+            if (id === 'contact') {
+                // passage de l'horizon, pendant que la section Contact monte à l'écran
+                frames.push(key(k - 0.12, { r: 2.6,  incl: 14, zoom: 0.55, off: 0, bright: 0.7 }));   // l'anneau de photons nous entoure
+                frames.push(key(k + 0.02, { r: 1.03, incl: 14, zoom: 0.5,  off: 0, bright: 0.8 }));   // il sort du cadre : horizon
+                frames.push(key(k + 0.22, { r: 1.03, incl: 14, zoom: 0.5,  off: 0, bright: 0.8, dive: 1 }));
+            }
+            frames.push(key(k + 0.5, JOURNEY[id] || JOURNEY.accueil));
         });
-        const dust = new THREE.Points(dustGeo, dustMat);
-        dust.frustumCulled = false;
-        scene.add(dust);
 
-        // ---------- Correspondance scroll -> forme ----------
-        const sections = [...document.querySelectorAll('section[data-shape]')].map(el => ({
-            el, shape: el.dataset.shape, pos: el.dataset.pos, spin: el.dataset.spin === '1', top: 0, bottom: 0
-        }));
-        sections.forEach(s => getShape(s.shape));
+        function sample(u) {
+            if (u <= frames[0].u) return { ...frames[0] };
+            for (let i = 1; i < frames.length; i++) {
+                const a = frames[i - 1], b = frames[i];
+                if (u < b.u) {
+                    const e = (u - a.u) / (b.u - a.u), o = {};
+                    KEYS.forEach(k => o[k] = a[k] + (b[k] - a[k]) * e);
+                    return o;
+                }
+            }
+            return { ...frames[frames.length - 1] };
+        }
 
         function measure() {
             const y = window.scrollY;
             sections.forEach(s => { const r = s.el.getBoundingClientRect(); s.top = r.top + y; s.bottom = r.bottom + y; });
         }
-        // Index continu : 2.0 = forme de la 3e section, 2.5 = à mi-chemin entre la 3e et la 4e
-        function targetIndex() {
-            const anchor = window.scrollY + window.innerHeight * 0.5, zone = window.innerHeight * 0.4, n = sections.length;
+        // Position continue dans la page : k + fraction de la section k sous le milieu de l'écran
+        function scrollU() {
+            const anchor = window.scrollY + window.innerHeight * 0.5, n = sections.length;
             for (let k = 0; k < n; k++) {
                 const s = sections[k];
-                if (anchor < s.bottom || k === n - 1) {
-                    if (k < n - 1 && anchor > s.bottom - zone) return k + (anchor - (s.bottom - zone)) / (2 * zone);
-                    if (k > 0 && anchor < s.top + zone) return k - 1 + (anchor - (s.top - zone)) / (2 * zone);
-                    return k;
-                }
+                if (anchor < s.bottom || k === n - 1) return k + (anchor - s.top) / Math.max(1, s.bottom - s.top);
             }
             return 0;
         }
 
-        // Disposition : à droite du texte sur grand écran, centrée (et plus discrète) sur mobile
-        let halfW = 1, isNarrow = false;
+        let aspect = 1, isNarrow = false;
         function layout() {
             const w = window.innerWidth, h = window.innerHeight;
-            camera.aspect = w / h; camera.updateProjectionMatrix();
+            aspect = w / h; isNarrow = w < 900;
+            renderer.setPixelRatio(scale);
             renderer.setSize(w, h, false);
-            halfW = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.position.z * camera.aspect;
-            isNarrow = w < 900;
-            uniforms.uIntensity.value = isNarrow ? 0.42 : 1;
+            const buf = renderer.getDrawingBufferSize(new THREE.Vector2());
+            uniforms.uRes.value.copy(buf);
             measure();
         }
-        const offsetFor = (s) => (isNarrow || s.pos === 'center') ? 0 : halfW * 0.48;
-        const scaleFor = (s) => {
-            if (s.pos === 'center') return isNarrow ? THREE.MathUtils.clamp(halfW / 10.5, 0.45, 1) : 1;
-            return isNarrow ? THREE.MathUtils.clamp(halfW / 9, 0.45, 0.9) : THREE.MathUtils.clamp(halfW * 0.5 / 8.5, 0.6, 1.15);
-        };
-
         layout();
         window.addEventListener('resize', layout);
         new ResizeObserver(measure).observe(document.body);
@@ -892,47 +828,93 @@
             mouse.y = (e.clientY / window.innerHeight) * 2 - 1;
         }, { passive: true });
 
-        // ---------- Boucle ----------
-        let cur = targetIndex(), fromIdx = -1, toIdx = -1, last = performance.now(), t = 0;
-        pivot.position.x = offsetFor(sections[Math.round(cur)]);
-        pivot.scale.setScalar(scaleFor(sections[Math.round(cur)]));
+        // Interface liée à la 3D : indice "défiler", télémétrie
+        const root = document.documentElement;
+        root.classList.add('has-bh');
+        const hud = document.getElementById('hud'), hudR = document.getElementById('hudR'),
+              hudT = document.getElementById('hudT'), hudLabelR = document.getElementById('hudLabelR');
+        const fr = (x, d) => x.toFixed(d).replace('.', ',');
+        let lastHud = 0, hudState = '';
+        function updateHud(r, dive) {
+            let label, rs, ts, warn;
+            if (dive > 0.5) { label = 'Position'; rs = 'au-delà de l\'horizon'; ts = '∞'; warn = true; }
+            else if (r < 1.1) { label = 'Distance'; rs = 'horizon'; ts = '∞'; warn = true; }
+            else { label = 'Distance'; rs = fr(r, 1) + ' Rₛ'; ts = '×' + fr(1 / Math.sqrt(1 - 1 / r), 2); warn = r < 3; }
+            const st = label + rs + ts + warn;
+            if (st === hudState) return;
+            hudState = st;
+            hudLabelR.textContent = label; hudR.textContent = rs; hudT.textContent = ts;
+            hud.classList.toggle('warn', warn);
+        }
+
+        let uS = scrollU(), lastU = uS, last = performance.now(), t = 0, phase = 0, flow = 0;
+        const P = sample(uS);
+        const fwd = new THREE.Vector3(), right = new THREE.Vector3(), up = new THREE.Vector3(), worldUp = new THREE.Vector3(0, 1, 0);
+        let frameTimes = [], lastAdjust = 0;
 
         function frame(now) {
-            const dt = Math.min((now - last) / 1000, 0.05); last = now;
+            const dtMs = now - last, dt = Math.min(dtMs / 1000, 0.05); last = now;
             if (!reduceMotion) t += dt;
+            root.classList.toggle('scrolled', window.scrollY > 60);
 
-            const target = targetIndex();
-            cur += (target - cur) * (reduceMotion ? 1 : Math.min(1, dt * 5));
-            const n = sections.length;
-            const f = THREE.MathUtils.clamp(Math.floor(cur), 0, n - 1), to = Math.min(f + 1, n - 1);
-            const m = THREE.MathUtils.clamp(cur - f, 0, 1);
-            if (f !== fromIdx) { geo.setAttribute('aFrom', getShape(sections[f].shape)); fromIdx = f; }
-            if (to !== toIdx) { geo.setAttribute('aTo', getShape(sections[to].shape)); toIdx = to; }
-            uniforms.uMorph.value = to === f ? 0 : m;
-            uniforms.uTime.value = t;
+            // progression lissée (un saut de navigation rejoue la chute en accéléré)
+            uS += (scrollU() - uS) * (reduceMotion ? 1 : Math.min(1, dt * 3.2));
+            const speed = dt > 0 ? Math.abs(uS - lastU) / dt : 0; lastU = uS;
+            const T = sample(uS), k = reduceMotion ? 1 : Math.min(1, dt * 6);
+            KEYS.forEach(q => P[q] += (T[q] - P[q]) * k);
 
-            const e = m * m * (3 - 2 * m);
-            const A = sections[f], B = sections[to];
-            const ox = THREE.MathUtils.lerp(offsetFor(A), offsetFor(B), e);
-            const sc = THREE.MathUtils.lerp(scaleFor(A), scaleFor(B), e);
-            pivot.position.x += (ox - pivot.position.x) * Math.min(1, dt * 6);
-            pivot.scale.setScalar(pivot.scale.x + (sc - pivot.scale.x) * Math.min(1, dt * 6));
-
-            // rotation lente pour les formes "en volume", retour face caméra pour les autres
-            const spins = (m < 0.5 ? A : B).spin;
-            if (spins && !reduceMotion) spinner.rotation.y += dt * 0.12;
-            else {
-                const home = Math.round(spinner.rotation.y / (Math.PI * 2)) * Math.PI * 2;
-                spinner.rotation.y += (home - spinner.rotation.y) * Math.min(1, dt * 2);
+            const rPhys = Math.exp(P.lr);
+            // sur mobile on recule un peu tant qu'on est loin, pour que le trou noir tienne dans l'écran
+            const r = rPhys * (isNarrow ? 1 + 0.25 * THREE.MathUtils.clamp((rPhys - 5) / 20, 0, 1) : 1);
+            if (!reduceMotion) {
+                phase += dt * 0.9 / Math.pow(r, 1.5);          // on est entraîné dans la rotation du disque
+                flow += dt * (0.35 + Math.min(speed * 2.5, 2.5)); // le tunnel accélère quand on défile
             }
 
-            mouseS.x += (mouse.x - mouseS.x) * Math.min(1, dt * 3);
-            mouseS.y += (mouse.y - mouseS.y) * Math.min(1, dt * 3);
-            pivot.rotation.y = -Math.atan(pivot.position.x / camera.position.z) * 0.9 + mouseS.x * 0.25 + Math.sin(t * 0.15) * 0.12;
-            pivot.rotation.x = mouseS.y * 0.15 + Math.sin(t * 0.11) * 0.05;
+            mouseS.x += (mouse.x - mouseS.x) * Math.min(1, dt * 2);
+            mouseS.y += (mouse.y - mouseS.y) * Math.min(1, dt * 2);
 
-            dustMat.uniforms.uScroll.value = window.scrollY * 0.006;
+            // spirale : l'angle avance avec la descente
+            const yaw = t * 0.02 + uS * 0.5 + phase + mouseS.x * 0.12;
+            const incl = THREE.MathUtils.degToRad(P.incl + mouseS.y * 3);
+            const p = uniforms.uCamPos.value.set(
+                Math.sin(yaw) * Math.cos(incl) * r,
+                Math.sin(incl) * r,
+                Math.cos(yaw) * Math.cos(incl) * r
+            );
+            fwd.copy(p).negate().normalize();
+            right.crossVectors(fwd, worldUp).normalize();
+            up.crossVectors(right, fwd).normalize();
+            // léger roulis, qui s'accentue à l'approche
+            const roll = -0.12 - 0.5 * THREE.MathUtils.clamp((6 - r) / 5, 0, 1);
+            uniforms.uCamRight.value.copy(right).multiplyScalar(Math.cos(roll)).addScaledVector(up, Math.sin(roll));
+            uniforms.uCamUp.value.copy(up).multiplyScalar(Math.cos(roll)).addScaledVector(right, -Math.sin(roll));
+            uniforms.uCamFwd.value.copy(fwd);
+            uniforms.uZoom.value = P.zoom;
+            uniforms.uOffset.value.set(isNarrow ? 0 : aspect * 0.25 * P.off, 0);
+            uniforms.uIntensity.value = P.bright * (isNarrow ? 0.6 : 1);
+            uniforms.uDive.value = THREE.MathUtils.clamp(P.dive, 0, 1);
+            const exit = Math.max(0, P.exit) * (aspect < 1 ? 0.6 : 1);
+            uniforms.uExit.value = exit;
+            uniforms.uTunnel.value = (isNarrow ? 0.5 : 0.7) * (1 - 0.4 * Math.min(1, exit / 0.45));
+            uniforms.uFlow.value = flow % 1000;
+            uniforms.uTime.value = t;
+
             renderer.render(scene, camera);
+
+            if (now - lastHud > 120) { lastHud = now; updateHud(rPhys, P.dive); }
+
+            // ajuste la résolution toutes les ~1,5 s selon la fluidité
+            frameTimes.push(dtMs);
+            if (now - lastAdjust > 1500 && frameTimes.length > 20) {
+                frameTimes.sort((a, b) => a - b);
+                const med = frameTimes[frameTimes.length >> 1];
+                let next = scale;
+                if (med > 24) next = Math.max(MIN_SCALE, scale - 0.1);
+                else if (med < 15 && scale < MAX_SCALE) next = Math.min(MAX_SCALE, scale + 0.05);
+                if (next !== scale) { scale = next; layout(); }
+                frameTimes = []; lastAdjust = now;
+            }
             requestAnimationFrame(frame);
         }
         requestAnimationFrame(frame);
