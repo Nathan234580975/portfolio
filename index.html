@@ -3,975 +3,939 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Portfolio | Développeur web</title>
+    <title>Nathanaël Epape — Développeur & étudiant en Master IA</title>
+    <meta name="description" content="Portfolio de Sammy Henrick Nathanaël Epape Mandengue : développeur, étudiant en Master Intelligence Artificielle à l'IUT de Douala. Logiciels de gestion, IA et web.">
+    <meta property="og:title" content="Nathanaël Epape — Développeur & étudiant en Master IA">
+    <meta property="og:description" content="Logiciels de gestion, IA et web. Projet phare : IryōSoft, système de gestion hospitalière.">
+    <meta property="og:type" content="website">
+    <meta name="theme-color" content="#05070c">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%2305070c'/%3E%3Ctext x='50%25' y='58%25' text-anchor='middle' dominant-baseline='middle' font-family='monospace' font-size='30' font-weight='700' fill='%2300f2fe'%3ENE%3C/text%3E%3C/svg%3E">
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
     <style>
-        /* --- RESET & STRUCTURE --- */
-        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Rajdhani', 'Segoe UI', sans-serif; }
-        body { background-color: #050505; color: #ffffff; overflow-x: hidden; cursor: crosshair; }
+        :root {
+            --bg: #05070c;
+            --cyan: #00f2fe;
+            --pink: #ff007f;
+            --text: #e8edf2;
+            --muted: #9aa4b0;
+            --dim: #5d6773;
+            --panel: rgba(8, 12, 20, 0.74);
+            --line: rgba(255, 255, 255, 0.08);
+            --mono: 'Share Tech Mono', ui-monospace, monospace;
+            --sans: 'Rajdhani', 'Segoe UI', sans-serif;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: var(--sans); font-weight: 500; font-size: 1.15rem; line-height: 1.55;
+            color: var(--text); overflow-x: hidden;
+            background: radial-gradient(ellipse 80% 60% at 75% 35%, #0b1626 0%, var(--bg) 65%) fixed, var(--bg);
+        }
+        a { color: inherit; }
+        ::selection { background: var(--cyan); color: var(--bg); }
+        :focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; }
+
+        #bg { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 0; pointer-events: none; }
+        .no-webgl #bg { display: none; }
+
+        /* --- HEADER --- */
+        .topbar {
+            position: fixed; top: 0; left: 0; right: 0; z-index: 20;
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 22px 7vw; pointer-events: none;
+        }
+        .topbar a { pointer-events: auto; text-decoration: none; }
+        .brand { font-family: var(--mono); font-size: 1.1rem; letter-spacing: 3px; color: var(--text); }
+        .brand span { color: var(--cyan); }
+        .topbar-cv {
+            font-family: var(--mono); font-size: 0.78rem; letter-spacing: 2px; text-transform: uppercase;
+            color: var(--cyan); border: 1px solid rgba(0, 242, 254, 0.35); padding: 8px 14px;
+            background: rgba(5, 7, 12, 0.6); backdrop-filter: blur(6px); transition: background .25s, color .25s;
+        }
+        .topbar-cv:hover { background: var(--cyan); color: var(--bg); }
 
         /* --- NAV DOTS --- */
-        .nav-dots { position: fixed; right: 20px; top: 50%; transform: translateY(-50%); z-index: 100; display: flex; flex-direction: column; gap: 12px; }
-        .nav-dot { width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,0.2); border: 1px solid #00f2fe; cursor: pointer; transition: all 0.3s; }
-        .nav-dot.active, .nav-dot:hover { background: #00f2fe; box-shadow: 0 0 10px #00f2fe; transform: scale(1.4); }
-
-        /* --- SCROLL INDICATOR --- */
-        .scroll-indicator { position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%); z-index: 100; display: flex; flex-direction: column; align-items: center; gap: 6px; opacity: 1; transition: opacity 0.5s; pointer-events: none; }
-        .scroll-indicator span { font-family: 'Share Tech Mono', monospace; font-size: 0.7rem; color: #00f2fe; letter-spacing: 3px; text-transform: uppercase; }
-        .scroll-arrow { width: 1px; height: 40px; background: linear-gradient(to bottom, #00f2fe, transparent); animation: scrollArrow 1.5s ease-in-out infinite; }
-        @keyframes scrollArrow { 0%,100% { opacity: 0.3; transform: scaleY(0.5); } 50% { opacity: 1; transform: scaleY(1); } }
-        .scroll-indicator.hidden { opacity: 0; }
-
-        /* --- TYPING CURSOR --- */
-        .typing-cursor { display: inline-block; width: 4px; height: 1em; background: #00f2fe; margin-left: 4px; animation: blink 0.8s steps(1) infinite; vertical-align: text-bottom; }
-        @keyframes blink { 50% { opacity: 0; } }
-
-        /* --- HERO NAME --- */
-        .hero-name { font-family: 'Share Tech Mono', monospace; font-size: 0.95rem; color: #00f2fe; letter-spacing: 5px; text-transform: uppercase; margin-bottom: 10px; opacity: 0.8; }
-        .hero-tagline { font-size: 1rem; color: #e6eaee; letter-spacing: 2px; font-family: 'Share Tech Mono', monospace; margin-bottom: 30px; }
-
-        /* --- GLITCH EFFECT --- */
-        @keyframes glitch {
-            0%,100% { text-shadow: 0 0 15px #00f2fe; clip-path: none; }
-            2% { clip-path: polygon(0 10%, 100% 10%, 100% 20%, 0 20%); transform: translateX(-4px); text-shadow: 4px 0 #ff007f; }
-            4% { clip-path: none; transform: translateX(0); }
-            6% { clip-path: polygon(0 55%, 100% 55%, 100% 65%, 0 65%); transform: translateX(4px); text-shadow: -4px 0 #00f2fe; }
-            8% { clip-path: none; transform: translateX(0); text-shadow: 0 0 15px #00f2fe; }
+        .nav-dots { position: fixed; right: 22px; top: 50%; transform: translateY(-50%); z-index: 20; display: flex; flex-direction: column; gap: 14px; }
+        .nav-dot {
+            position: relative; width: 9px; height: 9px; border-radius: 50%; padding: 0; cursor: pointer;
+            background: transparent; border: 1px solid rgba(0, 242, 254, 0.6); transition: all .25s;
         }
-        .glitch-text { animation: glitch 4s infinite; display: inline-block; }
-
-        /* --- SKILL BARS --- */
-        .skill-bar-wrap { margin-bottom: 14px; }
-        .skill-bar-label { display: flex; justify-content: space-between; font-family: 'Share Tech Mono', monospace; font-size: 0.78rem; color: #a3a3a3; margin-bottom: 5px; }
-        .skill-bar-label span:last-child { color: #00f2fe; }
-        .skill-bar-bg { height: 4px; background: rgba(255,255,255,0.07); border-radius: 2px; overflow: hidden; }
-        .skill-bar-fill { height: 100%; background: linear-gradient(to right, #00f2fe, #4facfe); border-radius: 2px; width: 0; transition: width 1.2s cubic-bezier(0.25,1,0.5,1); box-shadow: 0 0 8px #00f2fe; }
-        .skill-bar-fill.pink { background: linear-gradient(to right, #ff007f, #c400a0); box-shadow: 0 0 8px #ff007f; }
-
-        /* --- EDUCATION SECTION --- */
-        .edu-card { width: 100%; max-width: 700px; background: rgba(10,10,10,0.7); border: 1px solid rgba(0,242,254,0.3); padding: 40px; position: relative; }
-        .edu-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: linear-gradient(to right, transparent, #00f2fe, #ff007f, transparent); }
-        .edu-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
-        .edu-header h2 { color: #00f2fe; font-size: 1.8rem; text-transform: uppercase; letter-spacing: 3px; }
-        .edu-timeline { position: relative; padding-left: 24px; }
-        .edu-timeline::before { content: ''; position: absolute; left: 0; top: 6px; bottom: 6px; width: 1px; background: linear-gradient(to bottom, #00f2fe, #ff007f); }
-        .edu-item { position: relative; margin-bottom: 28px; }
-        .edu-item::before { content: ''; position: absolute; left: -28px; top: 6px; width: 9px; height: 9px; border-radius: 50%; background: #00f2fe; box-shadow: 0 0 8px #00f2fe; }
-        .edu-item:last-child { margin-bottom: 0; }
-        .edu-degree { font-size: 1.15rem; font-weight: 700; color: #fff; letter-spacing: 1px; }
-        .edu-school { color: #00f2fe; font-family: 'Share Tech Mono', monospace; font-size: 0.85rem; margin: 4px 0; }
-        .edu-year { color: #ff007f; font-family: 'Share Tech Mono', monospace; font-size: 0.78rem; }
-        .edu-desc { color: #777; font-size: 0.95rem; margin-top: 6px; line-height: 1.5; }
-
-        /* --- SOFT SKILLS PANEL --- */
-        .soft-panel { flex: 1; background: rgba(10,10,10,0.7); border: 1px solid rgba(0,242,254,0.25); padding: 30px; position: relative; overflow: hidden; }
-        .soft-panel h3 { color: #00f2fe; font-family: 'Share Tech Mono', monospace; border-bottom: 1px dashed rgba(0,242,254,0.3); padding-bottom: 10px; margin-bottom: 20px; font-size: 0.85rem; }
-        .soft-tag { display: inline-block; padding: 5px 12px; border: 1px solid rgba(0,242,254,0.3); color: #a3a3a3; font-size: 0.8rem; margin: 4px; letter-spacing: 1px; transition: all 0.3s; font-family: 'Share Tech Mono', monospace; }
-        .soft-tag:hover { border-color: #00f2fe; color: #00f2fe; box-shadow: 0 0 10px rgba(0,242,254,0.3); }
-        .soft-tag.pink { border-color: rgba(255,0,127,0.3); }
-        .soft-tag.pink:hover { border-color: #ff007f; color: #ff007f; box-shadow: 0 0 10px rgba(255,0,127,0.3); }
-        .lang-flag { font-size: 1.3rem; }
-        .lang-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
-        .lang-name { font-family: 'Share Tech Mono', monospace; font-size: 0.82rem; color: #a3a3a3; min-width: 80px; }
-        .lang-level { font-family: 'Share Tech Mono', monospace; font-size: 0.75rem; color: #00f2fe; }
-
-        /* --- PROJECT TECH TAGS --- */
-        .p-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
-        .p-tag { font-family: 'Share Tech Mono', monospace; font-size: 0.72rem; padding: 3px 10px; border: 1px solid rgba(0,242,254,0.3); color: #00f2fe; letter-spacing: 1px; }
-        .p-tag.pink { border-color: rgba(255,0,127,0.3); color: #ff007f; }
-
-        /* --- CONTACT EXTRA LINKS --- */
-        .contact-links { display: flex; gap: 15px; margin-top: 20px; justify-content: center; flex-wrap: wrap; }
-        .contact-link { font-family: 'Share Tech Mono', monospace; font-size: 0.78rem; color: #666; text-decoration: none; display: flex; align-items: center; gap: 6px; letter-spacing: 2px; transition: color 0.3s; }
-        .contact-link:hover { color: #00f2fe; }
-        .contact-link svg { width: 16px; height: 16px; fill: currentColor; }
-        #bg { position: fixed; top: 0; left: 0; z-index: -1; width: 100vw; height: 100vh; }
-
-        /* --- FLASH DE FRANCHISSEMENT DE L'HORIZON --- */
-        #horizonFlash {
-            position: fixed; inset: 0; z-index: 50;
-            background: radial-gradient(circle at 50% 50%, #00f2fe 0%, #00f2fe 35%, transparent 75%);
-            opacity: 0; pointer-events: none; mix-blend-mode: screen;
+        .nav-dot.active, .nav-dot:hover { background: var(--cyan); box-shadow: 0 0 10px var(--cyan); }
+        .nav-dot::after {
+            content: attr(data-label); position: absolute; right: 20px; top: 50%; transform: translateY(-50%);
+            font-family: var(--mono); font-size: 0.7rem; letter-spacing: 2px; text-transform: uppercase;
+            color: var(--cyan); white-space: nowrap; opacity: 0; transition: opacity .2s; pointer-events: none;
         }
+        .nav-dot:hover::after, .nav-dot:focus-visible::after { opacity: 1; }
 
         /* --- SECTIONS --- */
-        .hero-section { min-height: 100vh; display: flex; align-items: center; padding: 0 5%; position: relative; z-index: 1; }
-        .hero-content { pointer-events: none; max-width: 800px; }
-        h1 { font-size: 4.5rem; line-height: 1.1; margin-bottom: 20px; text-transform: uppercase; letter-spacing: 2px; }
-        h1 span { background: linear-gradient(to right, #00f2fe, #4facfe); -webkit-background-clip: text; color: transparent; }
-        p { font-size: 1.2rem; color: #a3a3a3; max-width: 500px; margin-bottom: 30px; pointer-events: auto; }
+        main { position: relative; z-index: 1; }
+        .section { min-height: 100vh; display: flex; align-items: center; padding: 130px 7vw; }
+        .section.center { justify-content: center; text-align: center; }
+        .col { width: min(620px, 100%); }
+        .center .col { width: min(680px, 100%); }
 
-        .portfolio-container { width: 100%; padding-top: 50vh; }
-        .portfolio-step { min-height: 100vh; display: flex; justify-content: center; align-items: center; padding: 0 5%; position: relative; z-index: 1; perspective: 1000px; }
+        .kicker { font-family: var(--mono); font-size: 0.8rem; letter-spacing: 3px; text-transform: uppercase; color: var(--cyan); margin-bottom: 14px; }
+        .kicker b { color: var(--pink); font-weight: normal; }
+        h2 { font-size: clamp(2rem, 4vw, 2.9rem); line-height: 1.05; text-transform: uppercase; letter-spacing: 2px; margin-bottom: 22px; font-weight: 700; }
+        h3 { font-size: 1.35rem; line-height: 1.2; letter-spacing: 1px; font-weight: 700; }
+        p { color: var(--muted); }
+        .lead { font-size: 1.25rem; color: #c3cbd4; }
 
-        /* --- ANIMATIONS & CARTES PROJETS --- */
-        @keyframes float3D {
-            0% { transform: translateY(0px) rotateX(5deg) rotateY(0deg); }
-            50% { transform: translateY(-20px) rotateX(-5deg) rotateY(10deg); }
-            100% { transform: translateY(0px) rotateX(5deg) rotateY(0deg); }
+        .panel {
+            position: relative; background: var(--panel); border: 1px solid var(--line);
+            backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); padding: 30px 32px;
         }
-
-        .glass-card {
-            width: 100%; max-width: 600px; background: rgba(10, 10, 10, 0.6);
-            backdrop-filter: blur(10px); border: 1px solid #00f2fe; padding: 40px;
-            box-shadow: 0 0 30px rgba(0, 242, 254, 0.1); transform-style: preserve-3d;
-            animation: float3D 6s infinite ease-in-out; pointer-events: auto; margin: 0 auto;
+        .panel::before {
+            content: ''; position: absolute; top: -1px; left: -1px; width: 90px; height: 2px;
+            background: linear-gradient(to right, var(--cyan), transparent);
         }
-        .glass-card h2 { color: #00f2fe; font-size: 2rem; margin-bottom: 15px; text-transform: uppercase; }
+        .panel + .panel { margin-top: 18px; }
 
-        .skills-3d-container { width: 100%; max-width: 800px; display: flex; gap: 30px; transform-style: preserve-3d; animation: float3D 8s infinite ease-in-out reverse; pointer-events: auto; }
-        .cyber-panel { flex: 1; background: rgba(10, 10, 10, 0.7); border: 1px solid #ff007f; padding: 30px; position: relative; overflow: hidden; }
-        .cyber-panel h3 { color: #ff007f; font-family: monospace; border-bottom: 1px dashed #ff007f; padding-bottom: 10px; margin-bottom: 20px; }
-        .cyber-list { list-style: none; color: #00f2fe; font-weight: bold; line-height: 2; }
-        .cyber-list li::before { content: '>> '; color: #fff; }
-
-        .project-terminal {
-            width: 100%; max-width: 700px; background: rgba(5, 5, 5, 0.8);
-            border-left: 4px solid #00f2fe; border-right: 4px solid #ff007f;
-            padding: 40px; position: relative; pointer-events: auto; transition: 0.3s; backdrop-filter: blur(5px);
+        .tags { display: flex; flex-wrap: wrap; gap: 8px; }
+        .tag {
+            font-family: var(--mono); font-size: 0.75rem; letter-spacing: 1px; padding: 4px 10px;
+            border: 1px solid rgba(0, 242, 254, 0.3); color: var(--cyan);
         }
-        .project-terminal:hover { box-shadow: 0 0 40px rgba(0, 242, 254, 0.3); transform: scale(1.02); }
-        .p-header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 20px; border-bottom: 1px solid #333; padding-bottom: 10px; }
-        .p-title { font-size: 2rem; color: #fff; text-transform: uppercase; }
-        .p-year { color: #ff007f; font-family: monospace; font-size: 1.2rem; }
-        .p-context { color: #a3a3a3; margin-bottom: 20px; font-size: 1.1rem; }
-        .p-testimonial { background: rgba(0, 242, 254, 0.05); border-left: 3px solid #00f2fe; padding: 15px; font-style: italic; color: #fff; margin-bottom: 25px; }
-        .p-testimonial span { color: #00f2fe; font-weight: bold; font-style: normal; display: block; margin-top: 5px; font-size: 0.9rem; }
+        .tag.pink { border-color: rgba(255, 0, 127, 0.35); color: #ff4fa3; }
+        .tag.plain { border-color: var(--line); color: #c3cbd4; }
 
-        .project-badge {
-            display: inline-flex; align-items: center; gap: 6px;
-            font-family: 'Share Tech Mono', monospace; font-size: 0.7rem;
-            color: #a3a3a3; border: 1px solid rgba(255,255,255,0.15);
-            padding: 3px 10px; margin-bottom: 14px; letter-spacing: 1px;
-        }
+        /* --- HERO --- */
+        .hero-eyebrow { font-family: var(--mono); font-size: 0.85rem; letter-spacing: 4px; text-transform: uppercase; color: var(--cyan); margin-bottom: 18px; }
+        .hero h1 { font-size: clamp(2.9rem, 7vw, 5.6rem); line-height: 0.98; text-transform: uppercase; letter-spacing: 2px; font-weight: 700; margin-bottom: 22px; }
+        .hero h1 span { background: linear-gradient(90deg, var(--cyan), #4facfe 60%, var(--pink)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+        .hero .lead { max-width: 540px; margin-bottom: 18px; }
+        .typing { font-family: var(--mono); font-size: 0.95rem; color: var(--cyan); min-height: 1.6em; margin-bottom: 34px; }
+        .typing::before { content: '> '; color: var(--pink); }
+        .cursor { display: inline-block; width: 8px; height: 1em; background: var(--cyan); margin-left: 3px; vertical-align: text-bottom; animation: blink .8s steps(1) infinite; }
+        @keyframes blink { 50% { opacity: 0; } }
+        .hero-meta { margin-top: 30px; font-family: var(--mono); font-size: 0.78rem; letter-spacing: 2px; color: var(--dim); text-transform: uppercase; }
 
-        /* --- LA CARTE ÉCRAN FINALE (Ton idée géniale) --- */
-        @keyframes pulseScreen {
-            0% { box-shadow: 0 0 30px rgba(0, 242, 254, 0.2), inset 0 0 20px rgba(0, 242, 254, 0.1); }
-            50% { box-shadow: 0 0 50px rgba(0, 242, 254, 0.4), inset 0 0 40px rgba(0, 242, 254, 0.2); }
-            100% { box-shadow: 0 0 30px rgba(0, 242, 254, 0.2), inset 0 0 20px rgba(0, 242, 254, 0.1); }
-        }
-
-        .cyber-screen-card {
-            width: 100%; 
-            max-width: 800px;
-            min-height: 450px; /* Donne une vraie proportion d'écran 16:9 */
-            background: rgba(0, 10, 20, 0.85); 
-            border: 2px solid #00f2fe; 
-            border-radius: 8px;
-            padding: 40px;
-            position: relative;
-            overflow: hidden;
-            pointer-events: auto;
-            animation: pulseScreen 4s infinite alternate;
-            backdrop-filter: blur(15px);
-            
-            /* --- LE FIX D'ALIGNEMENT PARFAIT --- */
-            display: flex;
-            flex-direction: column;
-            justify-content: center; /* Centre verticalement */
-            align-items: center;     /* Centre horizontalement */
-            text-align: center;
-        }
-
-        /* On s'assure que le contenu prend bien toute la largeur disponible */
-        .screen-content {
-            position: relative;
-            z-index: 1; 
-            width: 100%;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-        }
-
-        /* Effet de lignes de scan TV/Hologramme */
-        .cyber-screen-card::before {
-            content: '';
-            position: absolute; top: 0; left: 0; right: 0; bottom: 0;
-            background: linear-gradient(rgba(0, 242, 254, 0.1) 1px, transparent 1px);
-            background-size: 100% 4px;
-            pointer-events: none;
-            z-index: 0;
-        }
-
-
-        .screen-content h3 { 
-            color: #fff; font-family: monospace; letter-spacing: 5px; font-size: 2.5rem; 
-            margin-bottom: 20px; text-shadow: 0 0 15px #00f2fe; text-transform: uppercase;
-        }
-        
-        .screen-content p { 
-            font-size: 1.2rem; color: #a3a3a3; margin-bottom: 40px; font-family: monospace; line-height: 1.6;
-            
-        }
-
-        .cybr-btn {
-            display: inline-block; padding: 15px 35px; font-size: 1rem; font-weight: bold;
-            color: #050505; background: #00f2fe; border: 1px solid #00f2fe;
-            text-transform: uppercase; letter-spacing: 3px; text-decoration: none; 
-            transition: 0.3s; margin: 10px;
-        }
-        .cybr-btn.pink { color: #fff; background: transparent; border-color: #ff007f; }
-        .cybr-btn:hover { background: #fff; color: #000; box-shadow: 0 0 30px #fff; transform: translateY(-3px); }
-        .cybr-btn.pink:hover { background: #ff007f; color: #fff; box-shadow: 0 0 30px #ff007f; transform: translateY(-3px); }
-
+        .btns { display: flex; flex-wrap: wrap; gap: 14px; }
+        .center .btns { justify-content: center; }
         .btn {
-            pointer-events: auto; display: inline-block; padding: 15px 35px; border: 1px solid #00f2fe;
-            color: #00f2fe; text-decoration: none; font-weight: bold; text-transform: uppercase;
-            letter-spacing: 1px; transition: all 0.3s ease; background: rgba(0, 242, 254, 0.05); backdrop-filter: blur(5px);
+            display: inline-flex; align-items: center; gap: 10px; padding: 14px 26px;
+            font-family: var(--mono); font-size: 0.85rem; letter-spacing: 2px; text-transform: uppercase; text-decoration: none;
+            border: 1px solid var(--cyan); color: var(--bg); background: var(--cyan); transition: all .25s;
         }
-        .btn:hover { background: #00f2fe; color: #050505; box-shadow: 0 0 20px rgba(0, 242, 254, 0.5); }
+        .btn:hover { background: #fff; border-color: #fff; box-shadow: 0 0 24px rgba(0, 242, 254, 0.5); }
+        .btn.ghost { background: rgba(5, 7, 12, 0.5); color: var(--cyan); }
+        .btn.ghost:hover { background: var(--cyan); color: var(--bg); }
+        .btn.pink { background: rgba(5, 7, 12, 0.5); color: #fff; border-color: var(--pink); }
+        .btn.pink:hover { background: var(--pink); box-shadow: 0 0 24px rgba(255, 0, 127, 0.5); }
 
-        @media (max-width: 768px) {
-            h1 { font-size: 2.5rem; }
-            .hero-content { left: 50%; transform: translate(-50%, -50%); text-align: center; width: 90%; position: absolute; top: 50%; }
-            .skills-3d-container { flex-direction: column; }
-            .cyber-screen-card { padding: 40px 20px; }
+        /* --- PROFIL --- */
+        .pillars { display: grid; gap: 14px; margin-top: 26px; }
+        .pillar { display: grid; grid-template-columns: 110px 1fr; gap: 16px; align-items: baseline; padding-top: 14px; border-top: 1px solid var(--line); }
+        .pillar-name { font-family: var(--mono); font-size: 0.8rem; letter-spacing: 2px; text-transform: uppercase; color: var(--cyan); }
+        .pillar:nth-child(2) .pillar-name { color: #ff4fa3; }
+        .pillar p { font-size: 1.05rem; }
+
+        /* --- PROJET VEDETTE --- */
+        .status { display: inline-flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: 0.75rem; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); margin-bottom: 18px; }
+        .status i { width: 8px; height: 8px; border-radius: 50%; background: #3dff9a; box-shadow: 0 0 8px #3dff9a; animation: pulse 1.6s ease-in-out infinite; }
+        @keyframes pulse { 50% { opacity: .35; } }
+        .feature-title { font-size: clamp(2.4rem, 5vw, 3.4rem); text-transform: none; letter-spacing: 1px; margin-bottom: 4px; }
+        .feature-sub { font-family: var(--mono); font-size: 0.9rem; color: var(--cyan); margin-bottom: 18px; letter-spacing: 1px; }
+        .modules { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 22px 0; }
+        .module { border: 1px solid var(--line); padding: 12px 14px; background: rgba(255, 255, 255, 0.02); }
+        .module b { display: block; font-size: 1.05rem; color: var(--text); }
+        .module span { font-size: 0.92rem; color: var(--muted); }
+        .meta-row { display: flex; flex-wrap: wrap; gap: 8px 22px; font-family: var(--mono); font-size: 0.78rem; letter-spacing: 1px; color: var(--dim); margin-top: 18px; }
+        .meta-row strong { color: var(--muted); font-weight: normal; }
+
+        /* --- TIMELINE --- */
+        .timeline { position: relative; padding-left: 26px; }
+        .timeline::before { content: ''; position: absolute; left: 4px; top: 8px; bottom: 8px; width: 1px; background: linear-gradient(to bottom, var(--cyan), var(--pink), transparent); }
+        .t-item { position: relative; padding-bottom: 26px; }
+        .t-item:last-child { padding-bottom: 0; }
+        .t-item::before { content: ''; position: absolute; left: -26px; top: 8px; width: 9px; height: 9px; border-radius: 50%; background: var(--bg); border: 1px solid var(--cyan); box-shadow: 0 0 8px rgba(0, 242, 254, 0.6); }
+        .t-date { font-family: var(--mono); font-size: 0.78rem; letter-spacing: 1.5px; color: #ff4fa3; margin-bottom: 4px; }
+        .t-org { font-family: var(--mono); font-size: 0.85rem; color: var(--cyan); margin: 3px 0 8px; }
+        .t-item ul { list-style: none; }
+        .t-item li { position: relative; padding-left: 16px; color: var(--muted); font-size: 1.03rem; margin-bottom: 3px; }
+        .t-item li::before { content: '›'; position: absolute; left: 0; color: var(--cyan); }
+
+        /* --- PROJETS --- */
+        .project-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 10px; }
+        .project-year { font-family: var(--mono); font-size: 0.85rem; color: #ff4fa3; white-space: nowrap; }
+        .project-note { font-family: var(--mono); font-size: 0.7rem; letter-spacing: 1px; color: var(--dim); margin-bottom: 10px; text-transform: uppercase; }
+        .project p { margin-bottom: 14px; font-size: 1.05rem; }
+        .quote { border-left: 2px solid var(--cyan); padding: 10px 14px; margin-top: 16px; background: rgba(0, 242, 254, 0.04); color: #d6dde4; font-style: italic; font-size: 1.02rem; }
+        .quote span { display: block; font-style: normal; font-family: var(--mono); font-size: 0.75rem; color: var(--cyan); margin-top: 6px; letter-spacing: 1px; }
+
+        /* --- COMPÉTENCES --- */
+        .skill-group + .skill-group { margin-top: 20px; }
+        .skill-group h4 { font-family: var(--mono); font-weight: normal; font-size: 0.78rem; letter-spacing: 2px; text-transform: uppercase; color: var(--dim); margin-bottom: 10px; }
+        .langs { display: flex; flex-wrap: wrap; gap: 8px 28px; }
+        .langs div { font-size: 1.05rem; }
+        .langs span { font-family: var(--mono); font-size: 0.8rem; color: var(--cyan); margin-left: 8px; }
+
+        /* --- CONTACT --- */
+        .contact h2 { font-size: clamp(2.2rem, 5vw, 3.6rem); }
+        .contact .lead { margin: 0 auto 32px; max-width: 520px; }
+        .contact-list { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 26px; margin-top: 34px; font-family: var(--mono); font-size: 0.85rem; letter-spacing: 1px; }
+        .contact-list a { color: var(--muted); text-decoration: none; display: inline-flex; align-items: center; gap: 8px; transition: color .2s; }
+        .contact-list a:hover { color: var(--cyan); }
+        .contact-list svg { width: 15px; height: 15px; fill: currentColor; }
+        .contact-loc { margin-top: 18px; font-family: var(--mono); font-size: 0.78rem; letter-spacing: 2px; color: var(--dim); text-transform: uppercase; }
+        footer { position: relative; z-index: 1; text-align: center; padding: 0 7vw 30px; font-family: var(--mono); font-size: 0.72rem; letter-spacing: 2px; color: var(--dim); }
+
+        /* --- REVEAL --- */
+        .reveal { opacity: 0; transform: translateY(24px); transition: opacity .8s ease, transform .8s cubic-bezier(.2,.8,.2,1); }
+        .reveal.in { opacity: 1; transform: none; }
+
+        @media (max-width: 900px) {
+            body { font-size: 1.08rem; }
+            .section { padding: 110px 6vw 80px; }
+            .panel { background: rgba(8, 12, 20, 0.86); padding: 24px 20px; }
+            .nav-dots { right: 10px; }
+            .nav-dot::after { display: none; }
+            .pillar { grid-template-columns: 1fr; gap: 4px; }
+            .modules { grid-template-columns: 1fr; }
+            .topbar { padding: 16px 6vw; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            html { scroll-behavior: auto; }
+            .reveal { opacity: 1; transform: none; transition: none; }
+            .status i, .cursor { animation: none; }
         }
     </style>
-
-    <script type="importmap">
-        {
-            "imports": {
-                "three": "https://unpkg.com/three@0.128.0/build/three.module.js",
-                "three/addons/": "https://unpkg.com/three@0.128.0/examples/jsm/",
-                "gsap": "https://cdn.jsdelivr.net/npm/gsap@3.12.5/+esm",
-                "gsap/ScrollTrigger": "https://cdn.jsdelivr.net/npm/gsap@3.12.5/ScrollTrigger.js/+esm"
-            }
-        }
-    </script>
 </head>
 <body>
 
-    <canvas id="bg"></canvas>
-    <div id="horizonFlash"></div>
+    <canvas id="bg" aria-hidden="true"></canvas>
 
-    <!-- Navigation dots -->
-    <nav class="nav-dots" id="navDots"></nav>
-
-    <!-- Scroll indicator -->
-    <div class="scroll-indicator" id="scrollIndicator">
-        <span>Scroll</span>
-        <div class="scroll-arrow"></div>
-    </div>
-
-    <header class="hero-section" data-section="Hero">
-        <main class="hero-content">
-            <div class="hero-name">EPAPE MANDENGUE Sammy Henrick Nathanaël</div>
-            <h1>Développeur<br><span>Web </span>.</h1>
-            <div class="hero-tagline">// IA &nbsp;·&nbsp; Web 3D &nbsp;·&nbsp; Desktop &nbsp;·&nbsp; Mobile</div>
-            <p id="heroTyping"></p>
-            <a href="./Epape Mandengue Sammy Henrick Nathanaël.pdf" class="btn" style="margin-right:12px; pointer-events:auto;">[ Télécharger CV ]</a>
-        </main>
+    <header class="topbar">
+        <a href="#accueil" class="brand" aria-label="Retour en haut">NE<span>.</span></a>
+        <a href="CV_Nathanael_Epape.pdf" class="topbar-cv" download>CV ↓</a>
     </header>
 
-    <main class="portfolio-container" id="about">
-        
-        <section class="portfolio-step" data-section="Expertise">
-            <div class="glass-card">
-                <h2>Expertise & Vision</h2>
-                <p>Passionné par l'IA et le développement web, je me spécialise dans la création d'outils décisionnels complexes et d'expériences web immersives.</p>
-                <br>
-                <p><strong style="color:#00f2fe">Projet phare :</strong> Analyse automatique de documents financiers via RAG (Master AI).</p>
+    <nav class="nav-dots" id="navDots" aria-label="Sections"></nav>
+
+    <main>
+        <!-- 01 — ACCUEIL -->
+        <section class="section hero" id="accueil" data-label="Accueil" data-shape="neural" data-pos="right" data-spin="1">
+            <div class="col">
+                <div class="hero-eyebrow">Epape Mandengue Sammy Henrick Nathanaël</div>
+                <h1>Développeur<br>&amp; étudiant<br>en <span>IA</span></h1>
+                <p class="lead">Master Intelligence Artificielle à l'IUT de Douala. Je conçois des logiciels métier, de la gestion hospitalière au web, en combinant code, IA et sens de l'organisation.</p>
+                <div class="typing" id="typing" aria-hidden="true"></div>
+                <div class="btns">
+                    <a href="CV_Nathanael_Epape.pdf" class="btn" download>Télécharger le CV</a>
+                    <a href="#contact" class="btn ghost">Me contacter</a>
+                </div>
+                <div class="hero-meta">Douala, Kotto — Cameroun</div>
             </div>
         </section>
 
-        <!-- NOUVEAU : FORMATION / PARCOURS SCOLAIRE -->
-        <section class="portfolio-step" data-section="Formation">
-            <div class="edu-card">
-                <div class="edu-header">
-                    <h2>Formation</h2>
-                </div>
-                <div class="edu-timeline">
-                    <div class="edu-item">
-                        <div class="edu-degree">Master — Intelligence Artificielle</div>
-                        <div class="edu-school">Institut universitaire de technologie · Douala</div>
-                        <div class="edu-year">2025 – En cours</div>
-                        <div class="edu-desc">Spécialisation en RAG, NLP, et systèmes décisionnels. Projet de fin d'études : analyse automatique de documents financiers.</div>
-                    </div>
-                    <div class="edu-item">
-                        <div class="edu-degree">Licence — Informatique</div>
-                        <div class="edu-school">Institut universitaire de technologie · Douala</div>
-                        <div class="edu-year">2024 – 2025</div>
-                        <div class="edu-desc">Bases solides en algorithmique, développement logiciel, réseaux et bases de données.</div>
-                    </div>
-                    <div class="edu-item">
-                        <div class="edu-degree">Baccalauréat en science économique et sociale</div>
-                        <div class="edu-school">College NAL · Douala</div>
-                        <div class="edu-year">2022</div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-
-        <section class="portfolio-step" data-section="Compétences">
-            <div style="width:100%;max-width:860px;display:flex;flex-direction:column;gap:24px;">
-                <div class="skills-3d-container" style="animation: float3D 8s infinite ease-in-out reverse; pointer-events: auto;">
-                    <div class="cyber-panel" style="transform: translateZ(20px);">
-                        <h3>[ TYPES D'APPLICATIONS ]</h3>
-                        <ul class="cyber-list">
-                            <li>Site vitrine
-                            <li>Boutiques E-commerce (Sur Mesure)</li>
-                            <li>Applications Desktop</li>
-                        </ul>
-                    </div>
-                    <div class="cyber-panel" style="transform: translateZ(-20px);">
-                        <h3>[ ARSENAL TECHNIQUE ]</h3>
-                        <div class="skill-bar-wrap"><div class="skill-bar-label"><span>React / JS / HTML</span><span>95%</span></div><div class="skill-bar-bg"><div class="skill-bar-fill" data-width="95"></div></div></div>
-                        <div class="skill-bar-wrap"><div class="skill-bar-label"><span>Node.js / PHP / C#</span><span>85%</span></div><div class="skill-bar-bg"><div class="skill-bar-fill" data-width="85"></div></div></div>
-                        <div class="skill-bar-wrap"><div class="skill-bar-label"><span>Three.js / WebGL</span><span>80%</span></div><div class="skill-bar-bg"><div class="skill-bar-fill" data-width="80"></div></div></div>
-                        <div class="skill-bar-wrap"><div class="skill-bar-label"><span>SQL / NoSQL</span><span>88%</span></div><div class="skill-bar-bg"><div class="skill-bar-fill" data-width="88"></div></div></div>
-                        <div class="skill-bar-wrap"><div class="skill-bar-label"><span>IA / Machine Learning</span><span>65%</span></div><div class="skill-bar-bg"><div class="skill-bar-fill" data-width="75"></div></div></div>
-                    </div>
-                </div>
-                <!-- NOUVEAU : Soft Skills + Langues -->
-                <div style="display:flex;gap:24px;flex-wrap:wrap;">
-                    <div class="soft-panel" style="flex:1;min-width:220px;">
-                        <h3>[ SOFT SKILLS ]</h3>
-                        <div>
-                            <span class="soft-tag">Gestion de projet</span>
-                            <span class="soft-tag pink">Travail en équipe</span>
-                            <span class="soft-tag">Résolution de problèmes</span>
-                            <span class="soft-tag pink">Communication client</span>
-                            <span class="soft-tag">Adaptabilité</span>
-                            <span class="soft-tag pink">Autonomie</span>
-                            <span class="soft-tag">Créativité</span>
-                            <span class="soft-tag pink">Veille technologique</span>
+        <!-- 02 — PROFIL -->
+        <section class="section" id="profil" data-label="Profil" data-shape="orb" data-pos="right" data-spin="1">
+            <div class="col">
+                <div class="panel reveal">
+                    <div class="kicker">// 01 <b>—</b> Profil</div>
+                    <h2>Un profil hybride</h2>
+                    <p class="lead">Diplômé en Génie Logiciel et en Organisation et Gestion Administrative, aujourd'hui en Master d'Intelligence Artificielle. Je relie la technique, l'IA et la coordination de projet.</p>
+                    <div class="pillars">
+                        <div class="pillar">
+                            <div class="pillar-name">Technique</div>
+                            <p>Génie logiciel, conception de bases de données, intégration web, applications desktop.</p>
+                        </div>
+                        <div class="pillar">
+                            <div class="pillar-name">IA</div>
+                            <p>Développement assisté par IA, automatisation, analyse et débogage de code assistés par IA.</p>
+                        </div>
+                        <div class="pillar">
+                            <div class="pillar-name">Organisation</div>
+                            <p>Gestion administrative, modélisation de processus métiers, coordination d'équipes, rédaction technique.</p>
                         </div>
                     </div>
-                    <div class="soft-panel" style="flex:1;min-width:180px;">
-                        <h3>[ LANGUES ]</h3>
-                        <div class="lang-row"><span class="lang-flag">🇫🇷</span><span class="lang-name">Français</span><span class="lang-level">Natif</span></div>
-                        <div class="lang-row"><span class="lang-flag">🇬🇧</span><span class="lang-name">Anglais</span><span class="lang-level">Intermédiaire</span></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 03 — PROJET VEDETTE -->
+        <section class="section" id="iryosoft" data-label="IryōSoft" data-shape="ecg" data-pos="right" data-spin="0">
+            <div class="col">
+                <div class="panel reveal">
+                    <div class="kicker">// 02 <b>—</b> Projet phare</div>
+                    <div class="status"><i></i> En développement · 2025 – présent</div>
+                    <h2 class="feature-title">IryōSoft</h2>
+                    <div class="feature-sub">Système de gestion hospitalière end-to-end</div>
+                    <p>Projet personnel dont je suis concepteur et développeur principal : de l'étude des besoins à l'architecture, un système qui numérise la gestion d'un hôpital. En lien direct avec mes stages en milieu hospitalier.</p>
+                    <div class="modules">
+                        <div class="module"><b>Dossiers patients</b><span>Création, suivi, historique</span></div>
+                        <div class="module"><b>Stocks</b><span>Suivi des consommables et médicaments</span></div>
+                        <div class="module"><b>Tableaux de bord</b><span>Indicateurs pour la direction</span></div>
+                        <div class="module"><b>Caisse sécurisée</b><span>Encaissements et traçabilité</span></div>
+                    </div>
+                    <div class="tags">
+                        <span class="tag">Django</span><span class="tag">Python</span><span class="tag">.NET</span><span class="tag">Electron</span>
+                    </div>
+                    <div class="meta-row"><span><strong>Rôle :</strong> conception &amp; développement</span><span><strong>Code :</strong> privé, en cours</span></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 04 — EXPÉRIENCE -->
+        <section class="section" id="experience" data-label="Expérience" data-shape="helix" data-pos="right" data-spin="1">
+            <div class="col">
+                <div class="panel reveal">
+                    <div class="kicker">// 03 <b>—</b> Expérience</div>
+                    <h2>Parcours pro</h2>
+                    <div class="timeline">
+                        <div class="t-item">
+                            <div class="t-date">Avril – Mai 2026</div>
+                            <h3>Coordinateur technique et créatif</h3>
+                            <div class="t-org">Douala International Film Festival (DIFF) · 1ʳᵉ édition</div>
+                            <ul>
+                                <li>Coordination des flux de travail et production des documents officiels du festival</li>
+                                <li>Création des supports visuels de communication et de la plateforme web du festival</li>
+                                <li>Résolution d'incidents informatiques sensibles, dont la récupération d'un fichier média important</li>
+                            </ul>
+                        </div>
+                        <div class="t-item">
+                            <div class="t-date">2025 – présent</div>
+                            <h3>Assistant communication visuelle</h3>
+                            <div class="t-org">Colombe de Gloire Travels &amp; Centre de Formation Professionnelle Colombe de Gloire</div>
+                            <ul>
+                                <li>Conception d'affiches publicitaires, banderoles, t-shirts et autres supports de communication</li>
+                            </ul>
+                        </div>
+                        <div class="t-item">
+                            <div class="t-date">2025 – 2026</div>
+                            <h3>Stage — Analyste en informatique médicale</h3>
+                            <ul>
+                                <li>Conception, gestion et amélioration des logiciels et systèmes utilisés pour les dossiers patients et la gestion des soins</li>
+                            </ul>
+                        </div>
+                        <div class="t-item">
+                            <div class="t-date">2024 – Août 2026</div>
+                            <h3>Stage — Assistant de direction</h3>
+                            <div class="t-org">Hôpital de District de Bangue</div>
+                            <ul>
+                                <li>Rédaction de rapports administratifs</li>
+                                <li>Formation du personnel à la bureautique</li>
+                                <li>Technicien d'information médicale (TIM)</li>
+                            </ul>
+                        </div>
                     </div>
                 </div>
             </div>
         </section>
 
-        <section class="portfolio-step" data-section="Système Alpha">
-            <div class="project-terminal">
-                <div class="p-header">
-                    <h3 class="p-title">Système Alpha</h3>
-                    <span class="p-year">V_2024</span>
+        <!-- 05 — PROJETS -->
+        <section class="section" id="projets" data-label="Projets" data-shape="terrain" data-pos="right" data-spin="0">
+            <div class="col">
+                <div class="reveal" style="margin-bottom:22px;">
+                    <div class="kicker">// 04 <b>—</b> Autres projets</div>
+                    <h2 style="margin-bottom:0;">Réalisations</h2>
                 </div>
-                <div class="project-badge">🔒 Projet réalisé en entreprise — code non public (confidentialité client)</div>
-                <p class="p-context"><strong>Contexte :</strong> Digitalisation d'une PME locale pour la gestion automatisée de leurs stocks et la vente en ligne de matériel technique.</p>
-                <div class="p-tags">
-                    <span class="p-tag">React</span><span class="p-tag">Node.js</span><span class="p-tag">MySQL</span><span class="p-tag pink">E-commerce</span>
-                </div>
-                <div class="p-testimonial">
-                    "Grâce à cette interface, nous avons réduit nos erreurs d'inventaire de 80% et doublé nos ventes sur mobile."
-                    <span>— Gérant de la structure cliente</span>
-                </div>
+
+                <article class="panel project reveal">
+                    <div class="project-head"><h3>Green Project</h3><span class="project-year">2025</span></div>
+                    <div class="project-note">Code non public · confidentialité client</div>
+                    <p>Application desktop et web connectée à des capteurs IoT pour suivre en temps réel l'évolution d'une plantation.</p>
+                    <div class="tags"><span class="tag">C#</span><span class="tag">Node.js</span><span class="tag">IoT / capteurs</span><span class="tag pink">Desktop + Web</span></div>
+                    <div class="quote">« Nous avons accès aux données de nos cultures peu importe la distance grâce à ce système. »<span>— Cultivateur, projet pilote</span></div>
+                </article>
+
+                <article class="panel project reveal">
+                    <div class="project-head"><h3>Smart Learning</h3><span class="project-year">2026</span></div>
+                    <div class="project-note">Code non public · confidentialité client</div>
+                    <p>Plateforme d'e-learning qui utilise l'IA pour personnaliser l'apprentissage et rendre les révisions dynamiques.</p>
+                    <div class="tags"><span class="tag">React</span><span class="tag">Python / IA</span><span class="tag">MongoDB</span><span class="tag pink">E-learning</span></div>
+                    <div class="quote">« J'ai pu me préparer à temps pour mon contrôle en utilisant juste Smart Learning. »<span>— Étudiant en faculté de droit</span></div>
+                </article>
+
+                <article class="panel project reveal">
+                    <div class="project-head"><h3>Digital Marketing</h3><span class="project-year">2025</span></div>
+                    <div class="project-note">Code non public · confidentialité client</div>
+                    <p>Plateforme web de promotion des offres d'une entreprise.</p>
+                    <div class="tags"><span class="tag">HTML / CSS</span><span class="tag">JavaScript</span><span class="tag pink">Landing page</span></div>
+                    <div class="quote">« Malgré nos débuts difficiles, nous avons pu nous relever grâce à cette stratégie digitale. »<span>— Responsable communication</span></div>
+                </article>
+
+                <article class="panel project reveal">
+                    <div class="project-head"><h3>DIFF — site du festival</h3><span class="project-year">2026</span></div>
+                    <p>Plateforme web de promotion du Douala International Film Festival et de ses activités.</p>
+                    <div class="tags"><span class="tag">HTML / CSS</span><span class="tag">JavaScript</span><span class="tag pink">Landing page</span></div>
+                    <div class="quote">« Le festival a gagné en visibilité grâce à cette plateforme web, attirant un public plus large et diversifié. »<span>— Responsable communication</span></div>
+                </article>
             </div>
         </section>
 
-        <section class="portfolio-step" data-section="Digital Marketing">
-            <div class="project-terminal">
-                <div class="p-header">
-                    <h3 class="p-title">Digital Marketing</h3>
-                    <span class="p-year">V_2025</span>
-                </div>
-                <div class="project-badge">🔒 Projet réalisé en entreprise — code non public (confidentialité client)</div>
-                <p class="p-context"><strong>Contexte :</strong> Mise sur pied d'une plateforme web pour promouvoir les offres d'une entreprise.</p>
-                <div class="p-tags">
-                    <span class="p-tag">HTML/CSS</span><span class="p-tag">JavaScript</span><span class="p-tag pink">Landing Page</span>
-                </div>
-                <div class="p-testimonial">
-                    "Malgré nos débuts difficiles, nous avons pu nous relever grâce à cette stratégie digitale."
-                    <span>— Responsable Communication</span>
-                </div>
-            </div>
-        </section>
-
-        <section class="portfolio-step" data-section="Green Project">
-            <div class="project-terminal">
-                <div class="p-header">
-                    <h3 class="p-title">Green Project</h3>
-                    <span class="p-year">V_2025</span>
-                </div>
-                <div class="project-badge">🔒 Projet réalisé en entreprise — code non public (confidentialité client)</div>
-                <p class="p-context"><strong>Contexte :</strong> Application desktop et web permettant de se connecter à des capteurs IoT pour suivre en temps réel l'évolution d'une plantation.</p>
-                <div class="p-tags">
-                    <span class="p-tag">C#</span><span class="p-tag">IoT / Capteurs</span><span class="p-tag">Node.js</span><span class="p-tag pink">Desktop + Web</span>
-                </div>
-                <div class="p-testimonial">
-                    "Nous avons accès aux données de nos cultures peu importe la distance grâce à ce système."
-                    <span>— Cultivateur, projet pilote</span>
-                </div>
-            </div>
-        </section>
-
-        <section class="portfolio-step" data-section="Smart Learning">
-            <div class="project-terminal">
-                <div class="p-header">
-                    <h3 class="p-title">Smart learning</h3>
-                    <span class="p-year">V_2026</span>
-                </div>
-                <div class="project-badge">🔒 Projet réalisé en entreprise — code non public (confidentialité client)</div>
-                <p class="p-context"><strong>Contexte :</strong> Plateforme de e-learning utilisant l'IA pour personnaliser l'apprentissage et rendre les révisions dynamiques.</p>
-                <div class="p-tags">
-                    <span class="p-tag">React</span><span class="p-tag">Python / IA</span><span class="p-tag">MongoDB</span><span class="p-tag pink">E-learning</span>
-                </div>
-                <div class="p-testimonial">
-                    "J'ai pu me préparer à temps pour mon contrôle en utilisant juste Smart Learning."
-                    <span>— Étudiant en faculté de droit</span>
-                </div>
-            </div>
-        </section>
-
-        <section class="portfolio-step" data-section="Digital Marketing">
-            <div class="project-terminal">
-                <div class="p-header">
-                    <h3 class="p-title">DIFF, Douala international film festival</h3>
-                    <span class="p-year">V_2026</span>
-                </div>
-                <p class="p-context"><strong>Contexte :</strong> Mise sur pied d'une plateforme web pour promouvoir le festival et ses activités.</p>
-                <div class="p-tags">
-                    <span class="p-tag">HTML/CSS</span><span class="p-tag">JavaScript</span><span class="p-tag pink">Landing Page</span>
-                </div>
-                <div class="p-testimonial">
-                    "Le festival a gagné en visibilité grâce à cette plateforme web, attirant un public plus large et diversifié."
-                    <span>— Responsable Communication</span>
-                </div>
-            </div>
-        </section>
-
-        <section class="portfolio-step" id="final-step" data-section="Contact">
-            <div class="cyber-screen-card">
-                <div class="screen-content">
-                    <h3 class="glitch-text">LIAISON ÉTABLIE</h3>
-                    <p>Le système est prêt. Choisissez votre canal de transmission sécurisé pour initier le contact.</p>
-                    <div class="actions">
-                        <a href="https://wa.me/237672428288" class="cybr-btn">WHATSAPP</a>
-                        <a href="mailto:Shinobiultime@gmail.com" class="cybr-btn pink">EMAIL</a>
-                    </div>
-                    <div class="contact-links">
-                        <a href="https://github.com/Nathan234580975?tab=repositories" target="_blank" class="contact-link">
-                            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 0C5.374 0 0 5.373 0 12c0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0112 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576C20.566 21.797 24 17.3 24 12c0-6.627-5.373-12-12-12z"/></svg>
-                            GITHUB
-                        </a>
-                        <a href="https://cm.linkedin.com/in/epape-nathana%C3%ABl-9a8561436" target="_blank" class="contact-link">
-                            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
-                            LINKEDIN
-                        </a>
-                        <a href="tel:+237672428288" class="contact-link">
-                            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>
-                            +237 672 428 288
-                        </a>
+        <!-- 06 — FORMATION -->
+        <section class="section" id="formation" data-label="Formation" data-shape="lattice" data-pos="right" data-spin="1">
+            <div class="col">
+                <div class="panel reveal">
+                    <div class="kicker">// 05 <b>—</b> Formation</div>
+                    <h2>Formation</h2>
+                    <div class="timeline">
+                        <div class="t-item">
+                            <div class="t-date">Depuis janvier 2026</div>
+                            <h3>Master — Intelligence Artificielle</h3>
+                            <div class="t-org">IUT de Douala</div>
+                            <ul><li>Axes : RAG, NLP, systèmes décisionnels</li></ul>
+                        </div>
+                        <div class="t-item">
+                            <div class="t-date">2024 – 2025</div>
+                            <h3>Licence — Génie Logiciel</h3>
+                            <div class="t-org">IUT de Douala</div>
+                        </div>
+                        <div class="t-item">
+                            <div class="t-date">2022 – 2024</div>
+                            <h3>DUT — Organisation et Gestion Administrative</h3>
+                            <div class="t-org">IUT de Douala</div>
+                        </div>
+                        <div class="t-item">
+                            <div class="t-date">2022</div>
+                            <h3>Baccalauréat — Sciences Économiques et Sociales</h3>
+                            <div class="t-org">Collège NAL · Douala</div>
+                        </div>
                     </div>
                 </div>
             </div>
         </section>
 
+        <!-- 07 — COMPÉTENCES -->
+        <section class="section" id="competences" data-label="Compétences" data-shape="neural" data-pos="right" data-spin="1">
+            <div class="col">
+                <div class="panel reveal">
+                    <div class="kicker">// 06 <b>—</b> Compétences</div>
+                    <h2>Boîte à outils</h2>
+                    <div class="skill-group">
+                        <h4>Développement</h4>
+                        <div class="tags">
+                            <span class="tag">Python</span><span class="tag">Django</span><span class="tag">.NET / C#</span><span class="tag">Electron</span>
+                            <span class="tag">React</span><span class="tag">Node.js</span><span class="tag">PHP</span><span class="tag">HTML / CSS / JS</span><span class="tag">Three.js</span>
+                        </div>
+                    </div>
+                    <div class="skill-group">
+                        <h4>Données &amp; IA</h4>
+                        <div class="tags">
+                            <span class="tag">SQL / MySQL</span><span class="tag">MongoDB</span><span class="tag">Conception de BDD</span>
+                            <span class="tag pink">Développement assisté par IA</span><span class="tag pink">Automatisation</span><span class="tag pink">Débogage assisté par IA</span>
+                        </div>
+                    </div>
+                    <div class="skill-group">
+                        <h4>Organisation</h4>
+                        <div class="tags">
+                            <span class="tag plain">Modélisation de processus métiers</span><span class="tag plain">Gestion administrative</span>
+                            <span class="tag plain">Coordination d'équipes</span><span class="tag plain">Rédaction technique</span>
+                        </div>
+                    </div>
+                    <div class="skill-group">
+                        <h4>Qualités</h4>
+                        <div class="tags">
+                            <span class="tag plain">Esprit d'analyse</span><span class="tag plain">Adaptation rapide</span><span class="tag plain">Gestion du stress</span>
+                            <span class="tag plain">Résolution de problèmes complexes</span><span class="tag plain">Rigueur</span><span class="tag plain">Esprit d'équipe</span>
+                        </div>
+                    </div>
+                    <div class="skill-group">
+                        <h4>Langues</h4>
+                        <div class="langs">
+                            <div>Français <span>courant</span></div>
+                            <div>Anglais <span>technique / professionnel</span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 08 — CONTACT -->
+        <section class="section center contact" id="contact" data-label="Contact" data-shape="torus" data-pos="center" data-spin="0">
+            <div class="col reveal">
+                <div class="kicker">// liaison établie</div>
+                <h2>Un projet, un stage,<br>une question ?</h2>
+                <p class="lead">Je réponds rapidement par WhatsApp ou par email.</p>
+                <div class="btns">
+                    <a href="https://wa.me/237672428288" class="btn" target="_blank" rel="noopener">WhatsApp</a>
+                    <a href="mailto:nathanepape@gmail.com" class="btn pink">Email</a>
+                </div>
+                <div class="contact-list">
+                    <a href="mailto:nathanepape@gmail.com">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4H4a2 2 0 00-2 2v12a2 2 0 002 2h16a2 2 0 002-2V6a2 2 0 00-2-2zm0 4.2l-8 5-8-5V6l8 5 8-5v2.2z"/></svg>
+                        nathanepape@gmail.com
+                    </a>
+                    <a href="tel:+237672428288">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>
+                        +237 672 428 288
+                    </a>
+                    <a href="tel:+237621388119">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>
+                        +237 621 388 119
+                    </a>
+                    <a href="https://github.com/Nathan234580975?tab=repositories" target="_blank" rel="noopener">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0C5.374 0 0 5.373 0 12c0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0112 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576C20.566 21.797 24 17.3 24 12c0-6.627-5.373-12-12-12z"/></svg>
+                        GitHub
+                    </a>
+                </div>
+                <div class="contact-loc">Douala, Kotto — Cameroun</div>
+            </div>
+        </section>
     </main>
-    
-    <script type="module">
-        import * as THREE from 'three';
-        import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
-        import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
-        import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
-        import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
-        import gsap from 'gsap';
-        import ScrollTrigger from 'gsap/ScrollTrigger';
 
-        gsap.registerPlugin(ScrollTrigger);
+    <footer>© 2026 Nathanaël Epape</footer>
 
-        // --- 1. INITIALISATION ---
-        const scene = new THREE.Scene();
-        scene.fog = new THREE.FogExp2(0x050505, 0.0015);
+    <!-- ============ INTERFACE (indépendante de la 3D) ============ -->
+    <script>
+        const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-        const cameraGroup = new THREE.Group();
-        scene.add(cameraGroup);
-        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 2000);
-        cameraGroup.add(camera);
+        // Ligne "terminal" du hero
+        (function typing() {
+            const el = document.getElementById('typing');
+            const phrases = [
+                'systèmes de gestion hospitalière',
+                'développement assisté par IA',
+                'intégration web & bases de données',
+                'coordination de projets'
+            ];
+            if (reduceMotion) { el.textContent = phrases[0]; return; }
+            let p = 0, c = 0, del = false;
+            const cursor = '<span class="cursor"></span>';
+            (function tick() {
+                const s = phrases[p];
+                c += del ? -1 : 1;
+                el.innerHTML = s.slice(0, c) + cursor;
+                if (!del && c === s.length) { del = true; return setTimeout(tick, 1800); }
+                if (del && c === 0) { del = false; p = (p + 1) % phrases.length; return setTimeout(tick, 350); }
+                setTimeout(tick, del ? 28 : 55);
+            })();
+        })();
 
-        const renderer = new THREE.WebGLRenderer({ canvas: document.querySelector('#bg'), antialias: false, powerPreference: "high-performance" });
-        renderer.setClearColor(0x050505, 1);
-        renderer.setPixelRatio(window.devicePixelRatio);
-        renderer.setSize(window.innerWidth, window.innerHeight);
+        // Apparition des blocs au scroll
+        const revealObs = new IntersectionObserver(entries => {
+            entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); revealObs.unobserve(e.target); } });
+        }, { threshold: 0.12 });
+        document.querySelectorAll('.reveal').forEach(el => revealObs.observe(el));
 
-        cameraGroup.position.setZ(30);
-
-        // --- 2. GÉOMÉTRIES ET MATÉRIAUX ---
-
-        const gridHelperBottom = new THREE.GridHelper(2000, 100, 0x00f2fe, 0x00f2fe);
-        gridHelperBottom.position.y = -35;
-        gridHelperBottom.material.transparent = true;
-        gridHelperBottom.material.opacity = 0.15;
-        scene.add(gridHelperBottom);
-
-        const gridHelperTop = new THREE.GridHelper(2000, 100, 0xff007f, 0xff007f);
-        gridHelperTop.position.y = 35;
-        gridHelperTop.material.transparent = true;
-        gridHelperTop.material.opacity = 0.15;
-        scene.add(gridHelperTop);
-
-        // Les grilles se creusent vers le trou noir, comme aspirées par sa gravité
-        function warpGridTowardHole(grid, holeZ, pullDir, strength = 40, falloff = 140) {
-            const posAttr = grid.geometry.attributes.position;
-            for (let i = 0; i < posAttr.count; i++) {
-                const x = posAttr.getX(i);
-                const z = posAttr.getZ(i);
-                const dist = Math.sqrt(x * x + (z - holeZ) * (z - holeZ));
-                const pull = strength / (1 + Math.pow(dist / falloff, 2));
-                posAttr.setY(i, posAttr.getY(i) + pull * pullDir);
-            }
-            posAttr.needsUpdate = true;
-        }
-        warpGridTowardHole(gridHelperBottom, -800, 1);
-        warpGridTowardHole(gridHelperTop, -800, -1);
-
-        const portalGroup = new THREE.Group();
-        portalGroup.position.set(0, 0, 15);
-        if (window.innerWidth > 768) portalGroup.position.x = 8;
-
-        const outerRingGeo = new THREE.TorusGeometry(18, 0.3, 16, 100);
-        const outerRingMat = new THREE.MeshBasicMaterial({ color: 0x00f2fe, wireframe: true, transparent: true, opacity: 0.8 });
-        const outerRing = new THREE.Mesh(outerRingGeo, outerRingMat);
-
-        const innerRingGeo = new THREE.TorusGeometry(16, 0.5, 16, 100);
-        const innerRingMat = new THREE.MeshBasicMaterial({ color: 0xff007f, wireframe: true, transparent: true, opacity: 0.6 });
-        const innerRing = new THREE.Mesh(innerRingGeo, innerRingMat);
-        innerRing.rotation.x = Math.PI / 2;
-
-        const dataRuneGeo = new THREE.BoxGeometry(0.8, 0.8, 0.8);
-        const dataRuneMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.9 });
-        const runesGroup = new THREE.Group();
-
-        for (let i = 0; i < 40; i++) {
-            const rune = new THREE.Mesh(dataRuneGeo, dataRuneMat);
-            const angle = (i / 40) * Math.PI * 2;
-            rune.position.x = Math.cos(angle) * 17;
-            rune.position.y = Math.sin(angle) * 17;
-            rune.rotation.z = Math.random() * Math.PI;
-            runesGroup.add(rune);
-        }
-
-        portalGroup.add(outerRing, innerRing, runesGroup);
-        scene.add(portalGroup);
-
-        const tunnelGeometry = new THREE.CylinderGeometry(25, 25, 1000, 32, 32, true);
-        const tunnelMaterial = new THREE.MeshBasicMaterial({ color: 0xff007f, wireframe: true, transparent: true, opacity: 0.15 });
-        const cyberTunnel = new THREE.Mesh(tunnelGeometry, tunnelMaterial);
-        cyberTunnel.rotation.x = Math.PI / 2;
-        cyberTunnel.position.z = -500;
-        scene.add(cyberTunnel);
-
-        const particlesGeometry = new THREE.BufferGeometry();
-        const particlesCount = 2000;
-        const posArray = new Float32Array(particlesCount * 3);
-        for (let i = 0; i < particlesCount * 3; i += 3) {
-            posArray[i] = (Math.random() - 0.5) * 60;
-            posArray[i + 1] = (Math.random() - 0.5) * 60;
-            posArray[i + 2] = (Math.random() * -1200);
-        }
-        particlesGeometry.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
-        const particlesMaterial = new THREE.PointsMaterial({ size: 0.25, color: 0xff007f, transparent: true, opacity: 0.8 });
-        const particlesMesh = new THREE.Points(particlesGeometry, particlesMaterial);
-        scene.add(particlesMesh);
-
-        const shardsGroup = new THREE.Group();
-        const shardGeo = new THREE.TetrahedronGeometry(1.5);
-        const shardMatCyan = new THREE.MeshBasicMaterial({ color: 0x00f2fe, wireframe: true, transparent: true, opacity: 0.6 });
-        const shardMatPink = new THREE.MeshBasicMaterial({ color: 0xff007f, wireframe: true, transparent: true, opacity: 0.6 });
-        const shardsData = [];
-
-        for (let i = 0; i < 150; i++) {
-            const mesh = new THREE.Mesh(shardGeo, Math.random() > 0.5 ? shardMatCyan : shardMatPink);
-            mesh.position.set((Math.random() - 0.5) * 80, (Math.random() - 0.5) * 60, (Math.random() * -1200));
-            mesh.rotation.set(Math.random() * Math.PI, Math.random() * Math.PI, 0);
-            const rotSpeed = { x: (Math.random() - 0.5) * 0.02, y: (Math.random() - 0.5) * 0.02, z: (Math.random() - 0.5) * 0.02 };
-            shardsData.push({ mesh, rotSpeed });
-            shardsGroup.add(mesh);
-        }
-        scene.add(shardsGroup);
-
-        // --- 3. LE TROU NOIR INFORMATIQUE ---
-        const quantumCore = new THREE.Group();
-        quantumCore.position.z = -800;
-
-        // Horizon des événements : cœur sombre, liseré fresnel lumineux (shader)
-        const innerCoreGeo = new THREE.SphereGeometry(8, 48, 48);
-        const innerCoreMat = new THREE.ShaderMaterial({
-            uniforms: {
-                time: { value: 0 },
-                colorA: { value: new THREE.Color(0x00f2fe) },
-                colorB: { value: new THREE.Color(0xff007f) }
-            },
-            vertexShader: `
-                varying vec3 vNormal;
-                varying vec3 vViewDir;
-                void main() {
-                    vNormal = normalize(normalMatrix * normal);
-                    vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
-                    vViewDir = normalize(-mvPosition.xyz);
-                    gl_Position = projectionMatrix * mvPosition;
-                }
-            `,
-            fragmentShader: `
-                varying vec3 vNormal;
-                varying vec3 vViewDir;
-                uniform vec3 colorA;
-                uniform vec3 colorB;
-                uniform float time;
-                void main() {
-                    float fresnel = pow(1.0 - max(dot(normalize(vNormal), normalize(vViewDir)), 0.0), 2.4);
-                    vec3 rim = mix(colorA, colorB, sin(time * 0.6) * 0.5 + 0.5);
-                    gl_FragColor = vec4(rim * fresnel * 1.4, 1.0);
-                }
-            `,
-            blending: THREE.AdditiveBlending,
-            transparent: true,
-            depthWrite: false
+        // Points de navigation
+        const navSections = [...document.querySelectorAll('section[data-label]')];
+        const dotsBox = document.getElementById('navDots');
+        const dots = navSections.map(sec => {
+            const b = document.createElement('button');
+            b.className = 'nav-dot';
+            b.dataset.label = sec.dataset.label;
+            b.setAttribute('aria-label', sec.dataset.label);
+            b.addEventListener('click', () => sec.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth' }));
+            dotsBox.appendChild(b);
+            return b;
         });
-        const innerCore = new THREE.Mesh(innerCoreGeo, innerCoreMat);
-        quantumCore.add(innerCore);
-
-        const outerCoreGeo = new THREE.IcosahedronGeometry(15, 1);
-        const outerCoreMat = new THREE.MeshBasicMaterial({ color: 0x00f2fe, wireframe: true, transparent: true, opacity: 0.5 });
-        const outerCore = new THREE.Mesh(outerCoreGeo, outerCoreMat);
-        quantumCore.add(outerCore);
-
-        const ringGeo = new THREE.TorusGeometry(22, 0.2, 16, 100);
-        const ringMat = new THREE.MeshBasicMaterial({ color: 0xff007f, transparent: true, opacity: 0.8 });
-
-        const ring1 = new THREE.Mesh(ringGeo, ringMat); ring1.rotation.x = Math.PI / 2;
-        const ring2 = new THREE.Mesh(ringGeo, ringMat); ring2.rotation.y = Math.PI / 2;
-        const ring3 = new THREE.Mesh(ringGeo, ringMat); ring3.rotation.x = Math.PI / 4; ring3.rotation.y = Math.PI / 4;
-
-        quantumCore.add(ring1, ring2, ring3);
-
-        // Disque d'accrétion : particules en rotation képlérienne (plus rapides près du centre)
-        const diskCount = 700;
-        const diskGeo = new THREE.BufferGeometry();
-        const diskPos = new Float32Array(diskCount * 3);
-        const diskCol = new Float32Array(diskCount * 3);
-        const diskData = [];
-        const cHot = new THREE.Color(0xffffff);
-        const cMid = new THREE.Color(0x00f2fe);
-        const cOut = new THREE.Color(0xff007f);
-        for (let i = 0; i < diskCount; i++) {
-            const radius = 10 + Math.random() * 32;
-            const angle = Math.random() * Math.PI * 2;
-            const speed = 1.4 / radius;
-            const y = (Math.random() - 0.5) * Math.max(1.2 - radius * 0.02, 0.15);
-            diskData.push({ radius, angle, speed, y });
-
-            const t = (radius - 10) / 32;
-            const col = t < 0.5 ? cHot.clone().lerp(cMid, t / 0.5) : cMid.clone().lerp(cOut, (t - 0.5) / 0.5);
-            diskPos[i * 3] = Math.cos(angle) * radius;
-            diskPos[i * 3 + 1] = y;
-            diskPos[i * 3 + 2] = Math.sin(angle) * radius;
-            diskCol[i * 3] = col.r; diskCol[i * 3 + 1] = col.g; diskCol[i * 3 + 2] = col.b;
+        function updateDots() {
+            const mid = window.innerHeight / 2;
+            let idx = 0;
+            navSections.forEach((s, i) => { if (s.getBoundingClientRect().top <= mid) idx = i; });
+            dots.forEach((d, i) => d.classList.toggle('active', i === idx));
         }
-        diskGeo.setAttribute('position', new THREE.BufferAttribute(diskPos, 3));
-        diskGeo.setAttribute('color', new THREE.BufferAttribute(diskCol, 3));
-        const diskMat = new THREE.PointsMaterial({ size: 0.5, vertexColors: true, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false });
-        const accretionDisk = new THREE.Points(diskGeo, diskMat);
-        quantumCore.add(accretionDisk);
-
-        scene.add(quantumCore);
-
-        // Flux de données binaires aspirés en spirale vers le centre
-        function makeGlyphTexture(char) {
-            const size = 64;
-            const canvas = document.createElement('canvas');
-            canvas.width = size; canvas.height = size;
-            const ctx = canvas.getContext('2d');
-            ctx.font = 'bold 44px "Share Tech Mono", monospace';
-            ctx.fillStyle = '#eafcff';
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
-            ctx.shadowColor = '#00f2fe';
-            ctx.shadowBlur = 14;
-            ctx.fillText(char, size / 2, size / 2 + 2);
-            return new THREE.CanvasTexture(canvas);
-        }
-        const glyphTextures = [makeGlyphTexture('0'), makeGlyphTexture('1')];
-
-        function createDataStream(texture, count, baseColor) {
-            const geo = new THREE.BufferGeometry();
-            const pos = new Float32Array(count * 3);
-            const data = [];
-            for (let i = 0; i < count; i++) {
-                const radius = 20 + Math.random() * 60;
-                const angle = Math.random() * Math.PI * 2;
-                data.push({ radius, angle, fallSpeed: 0.12 + Math.random() * 0.18, angleSpeed: 0.25 + Math.random() * 0.5 });
-                pos[i * 3] = Math.cos(angle) * radius;
-                pos[i * 3 + 1] = Math.sin(angle * 2.0) * 3;
-                pos[i * 3 + 2] = Math.sin(angle) * radius;
-            }
-            geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-            const mat = new THREE.PointsMaterial({
-                size: 2.2, map: texture, color: baseColor, transparent: true,
-                blending: THREE.AdditiveBlending, depthWrite: false, alphaTest: 0.02
-            });
-            const points = new THREE.Points(geo, mat);
-            quantumCore.add(points);
-            return { points, geo, data };
-        }
-        const dataStreams = [
-            createDataStream(glyphTextures[0], 140, 0x00f2fe),
-            createDataStream(glyphTextures[1], 140, 0xff007f)
-        ];
-
-        // --- 4. POST-PROCESSING (NÉON + DISTORSION GRAVITATIONNELLE) ---
-        const renderScene = new RenderPass(scene, camera);
-        const bloomPass = new UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 1.5, 0.4, 0.1);
-        bloomPass.strength = 0.8;
-        bloomPass.radius = 0.4;
-        bloomPass.threshold = 0.15;
-
-        const composer = new EffectComposer(renderer);
-        composer.addPass(renderScene);
-        composer.addPass(bloomPass);
-
-        // Lentille gravitationnelle : l'image se courbe vers le centre à l'approche du trou noir
-        const lensShader = {
-            uniforms: {
-                tDiffuse: { value: null },
-                strength: { value: 0 },
-                center: { value: new THREE.Vector2(0.5, 0.5) }
-            },
-            vertexShader: `
-                varying vec2 vUv;
-                void main() {
-                    vUv = uv;
-                    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-                }
-            `,
-            fragmentShader: `
-                uniform sampler2D tDiffuse;
-                uniform float strength;
-                uniform vec2 center;
-                varying vec2 vUv;
-                void main() {
-                    vec2 toCenter = vUv - center;
-                    float dist = length(toCenter);
-                    float warp = strength / (dist * 6.0 + 1.0);
-                    vec2 dir = toCenter * warp;
-                    float r = texture2D(tDiffuse, vUv - dir * 1.03).r;
-                    float g = texture2D(tDiffuse, vUv - dir).g;
-                    float b = texture2D(tDiffuse, vUv - dir * 0.97).b;
-                    gl_FragColor = vec4(r, g, b, 1.0);
-                }
-            `
-        };
-        const lensPass = new ShaderPass(lensShader);
-        composer.addPass(lensPass);
-
-        // --- 5. INTERACTION SOURIS & SCROLL ---
-        let mouseX = 0; let mouseY = 0;
-        document.addEventListener('mousemove', (event) => {
-            mouseX = (event.clientX / window.innerWidth) * 2 - 1;
-            mouseY = -(event.clientY / window.innerHeight) * 2 + 1;
-        });
-
-        let vortexStrength = 0;
-
-        const tl = gsap.timeline({
-            scrollTrigger: { trigger: "body", start: "top top", end: "bottom bottom", scrub: 1 }
-        });
-
-        // La caméra plonge droit dans le trou noir informatique
-        tl.to(cameraGroup.position, { x: 0, y: 5, z: -150, ease: "power2.inOut" }, 0);
-        tl.to(cameraGroup.position, { x: 0, y: 0, z: -770, ease: "none" }, 0.2);
-        tl.to(cameraGroup.rotation, { y: Math.PI, ease: "power2.inOut" }, 0.8);
-
-        gsap.to(portalGroup.scale, { x: 4, y: 4, z: 4, scrollTrigger: { trigger: "#about", start: "top bottom", end: "bottom center", scrub: 1 } });
-        gsap.to(portalGroup.rotation, { z: Math.PI * 3, scrollTrigger: { trigger: "#about", start: "top bottom", end: "bottom center", scrub: 1 } });
-
-        // Franchissement de l'horizon : distorsion, flash, champ de vision
-        const flashEl = document.getElementById('horizonFlash');
-        function smoothstep(a, b, x) {
-            const t = THREE.MathUtils.clamp((x - a) / (b - a), 0, 1);
-            return t * t * (3 - 2 * t);
-        }
-        ScrollTrigger.create({
-            trigger: "body", start: "top top", end: "bottom bottom",
-            onUpdate: (self) => {
-                const p = self.progress;
-                vortexStrength = Math.min(p * 1.4, 1);
-
-                let lens = smoothstep(0.08, 0.78, p);
-                if (p > 0.8) lens *= (1 - smoothstep(0.8, 0.92, p));
-                lensPass.uniforms.strength.value = lens * 1.6;
-
-                camera.fov = 75 + lens * 22;
-                camera.updateProjectionMatrix();
-
-                let flash = 0;
-                if (p > 0.76 && p < 0.86) {
-                    flash = Math.sin(((p - 0.76) / 0.10) * 0.5);
-                }
-                flashEl.style.opacity = flash.toFixed(3);
-
-                bloomPass.strength = 1.6 + lens * 0.6;
-                tunnelMaterial.opacity = 0.15 + vortexStrength * 0.25;
-            }
-        });
-
-        // --- 6. BOUCLE D'ANIMATION ---
-        const camWorldPos = new THREE.Vector3();
-
-        function animate() {
-            requestAnimationFrame(animate);
-            const time = Date.now() * 0.001;
-
-            outerRing.rotation.z -= 0.002;
-            innerRing.rotation.y += 0.005;
-            runesGroup.rotation.z += 0.004;
-            cyberTunnel.rotation.y += 0.002;
-            gridHelperBottom.position.z = (gridHelperBottom.position.z + 1.5) % 20;
-            gridHelperTop.position.z = (gridHelperTop.position.z + 1.5) % 20;
-
-            shardsData.forEach(shard => {
-                shard.mesh.rotation.x += shard.rotSpeed.x;
-                shard.mesh.rotation.y += shard.rotSpeed.y;
-                shard.mesh.rotation.z += shard.rotSpeed.z;
-                shard.mesh.position.z += 1.5;
-                shard.mesh.position.x -= shard.mesh.position.x * vortexStrength * 0.003;
-                shard.mesh.position.y -= shard.mesh.position.y * vortexStrength * 0.003;
-                if (shard.mesh.position.z > cameraGroup.position.z + 50) shard.mesh.position.z = cameraGroup.position.z - 1200;
-            });
-
-            camera.getWorldPosition(camWorldPos);
-            const positions = particlesMesh.geometry.attributes.position.array;
-            for (let i = 0; i < particlesCount * 3; i += 3) {
-                positions[i + 2] += 1.5;
-                positions[i] -= positions[i] * vortexStrength * 0.004;
-                positions[i + 1] -= positions[i + 1] * vortexStrength * 0.004;
-                const dx = positions[i] - camWorldPos.x;
-                const dy = positions[i + 1] - camWorldPos.y;
-                const distance = Math.sqrt(dx * dx + dy * dy);
-                const dz = positions[i + 2] - camWorldPos.z;
-
-                if (dz > -100 && dz < 0 && distance < 12) {
-                    const force = (12 - distance) / 12;
-                    positions[i] += (dx / distance) * force * 0.6;
-                    positions[i + 1] += (dy / distance) * force * 0.6;
-                }
-                if (positions[i + 2] > camWorldPos.z + 50) {
-                    positions[i + 2] = camWorldPos.z - 1200;
-                    positions[i] = camWorldPos.x + (Math.random() - 0.5) * 60;
-                    positions[i + 1] = camWorldPos.y + (Math.random() - 0.5) * 60;
-                }
-            }
-            particlesMesh.geometry.attributes.position.needsUpdate = true;
-
-            // Horizon des événements + disque d'accrétion + flux de données
-            innerCore.material.uniforms.time.value = time;
-            innerCore.scale.setScalar(1 + Math.sin(time * 3) * 0.15);
-            outerCore.rotation.y += 0.01;
-            outerCore.rotation.z -= 0.005;
-            ring1.rotation.y += 0.015;
-            ring2.rotation.x += 0.015;
-            ring3.rotation.z += 0.015;
-
-            const dPos = accretionDisk.geometry.attributes.position;
-            for (let i = 0; i < diskData.length; i++) {
-                const d = diskData[i];
-                d.angle += d.speed * (0.4 + vortexStrength * 0.8);
-                dPos.setX(i, Math.cos(d.angle) * d.radius);
-                dPos.setZ(i, Math.sin(d.angle) * d.radius);
-            }
-            dPos.needsUpdate = true;
-
-            dataStreams.forEach(stream => {
-                const sp = stream.geo.attributes.position;
-                stream.data.forEach((d, i) => {
-                    d.angle += d.angleSpeed * 0.015;
-                    d.radius -= d.fallSpeed * (0.5 + vortexStrength);
-                    if (d.radius < 4) { d.radius = 55 + Math.random() * 25; d.angle = Math.random() * Math.PI * 2; }
-                    sp.setX(i, Math.cos(d.angle) * d.radius);
-                    sp.setY(i, Math.sin(d.angle * 2.0) * 3 * (d.radius / 60));
-                    sp.setZ(i, Math.sin(d.angle) * d.radius);
-                });
-                sp.needsUpdate = true;
-            });
-
-            camera.position.x += (mouseX * 2 - camera.position.x) * 0.05;
-            camera.position.y += (mouseY * 2 - camera.position.y) * 0.05;
-
-            composer.render();
-        }
-        animate();
-
-        window.addEventListener('resize', () => {
-            camera.aspect = window.innerWidth / window.innerHeight;
-            camera.updateProjectionMatrix();
-            renderer.setSize(window.innerWidth, window.innerHeight);
-            composer.setSize(window.innerWidth, window.innerHeight);
-
-            if (window.innerWidth > 768) portalGroup.position.x = 8;
-            else portalGroup.position.x = 0;
-        });
+        window.addEventListener('scroll', updateDots, { passive: true });
+        updateDots();
     </script>
 
-    <script>
-        // --- TYPING ANIMATION ---
-        const phrases = [
-            "Je conçois des expériences web immersives et professionnelles.",
-            "Spécialisé en IA, Full-Stack & applications embarquées.",
-            "De l'idée au produit fini, je démarque votre projet."
-        ];
-        let pIdx = 0, cIdx = 0, deleting = false;
-        const el = document.getElementById('heroTyping');
-        el.innerHTML = '<span class="typing-cursor"></span>';
+    <!-- ============ SCÈNE 3D : un nuage de particules qui change de forme à chaque section ============ -->
+    <script type="module">
+        import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
 
-        function typeEffect() {
-            const phrase = phrases[pIdx];
-            if (!deleting) {
-                cIdx++;
-                el.innerHTML = phrase.slice(0, cIdx) + '<span class="typing-cursor"></span>';
-                if (cIdx === phrase.length) { deleting = true; setTimeout(typeEffect, 2000); return; }
-            } else {
-                cIdx--;
-                el.innerHTML = phrase.slice(0, cIdx) + '<span class="typing-cursor"></span>';
-                if (cIdx === 0) { deleting = false; pIdx = (pIdx + 1) % phrases.length; setTimeout(typeEffect, 400); return; }
-            }
-            setTimeout(typeEffect, deleting ? 30 : 55);
+        const canvas = document.getElementById('bg');
+        const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const isSmall = Math.min(window.innerWidth, window.innerHeight) < 600 || (navigator.hardwareConcurrency || 4) <= 4;
+        const COUNT = isSmall ? 24000 : 56000;
+
+        let renderer;
+        try {
+            renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: true, powerPreference: 'high-performance' });
+        } catch (e) {
+            document.documentElement.classList.add('no-webgl');
+            throw e;
         }
-        setTimeout(typeEffect, 800);
+        const DPR = Math.min(window.devicePixelRatio || 1, isSmall ? 1.5 : 1.75);
+        renderer.setPixelRatio(DPR);
+        renderer.setSize(window.innerWidth, window.innerHeight, false);
+        renderer.setClearColor(0x000000, 0);
 
-        // --- SKILL BARS ON SCROLL ---
-        const bars = document.querySelectorAll('.skill-bar-fill');
-        const barObs = new IntersectionObserver((entries) => {
-            entries.forEach(e => { if(e.isIntersecting) { e.target.style.width = e.target.dataset.width + '%'; } });
-        }, { threshold: 0.3 });
-        bars.forEach(b => barObs.observe(b));
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 200);
+        camera.position.z = 28;
 
-        // --- NAV DOTS ---
-        const sections = document.querySelectorAll('[data-section]');
-        const dotsContainer = document.getElementById('navDots');
-        const dots = [];
-        sections.forEach((sec, i) => {
-            const dot = document.createElement('div');
-            dot.className = 'nav-dot';
-            dot.title = sec.dataset.section;
-            dot.addEventListener('click', () => sec.scrollIntoView({ behavior: 'smooth' }));
-            dotsContainer.appendChild(dot);
-            dots.push(dot);
-        });
+        // ---------- Générateurs de formes (x, y, z, flux) ----------
+        // "flux" (0..1) sert à faire courir une impulsion lumineuse le long de la forme.
+        const rnd = Math.random;
+        const gauss = () => { let u = 0, v = 0; while (!u) u = rnd(); while (!v) v = rnd(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
 
-        const dotObs = new IntersectionObserver((entries) => {
-            entries.forEach(e => {
-                if (e.isIntersecting) {
-                    const idx = Array.from(sections).indexOf(e.target);
-                    dots.forEach((d, i) => d.classList.toggle('active', i === idx));
+        function shapeNeural(N) {
+            // Réseau de neurones : couches de nœuds disposés en anneaux, reliés entre eux
+            const layers = [5, 9, 9, 6, 3], L = layers.length, nodes = [], edges = [];
+            layers.forEach((n, l) => {
+                const x = -6.5 + (13 / (L - 1)) * l, r = 0.8 + n * 0.36;
+                for (let k = 0; k < n; k++) {
+                    const a = (k / n) * Math.PI * 2 + l * 0.4;
+                    nodes.push({ x, y: Math.cos(a) * r, z: Math.sin(a) * r, l });
                 }
             });
-        }, { threshold: 0.5 });
-        sections.forEach(s => dotObs.observe(s));
+            for (const a of nodes) for (const b of nodes) if (b.l === a.l + 1) edges.push([a, b]);
+            const out = new Float32Array(N * 4);
+            for (let i = 0; i < N; i++) {
+                let x, y, z, f;
+                if (rnd() < 0.3) {
+                    const n = nodes[(rnd() * nodes.length) | 0];
+                    x = n.x + gauss() * 0.2; y = n.y + gauss() * 0.2; z = n.z + gauss() * 0.2; f = n.l / (L - 1);
+                } else {
+                    const [a, b] = edges[(rnd() * edges.length) | 0], t = rnd();
+                    x = a.x + (b.x - a.x) * t; y = a.y + (b.y - a.y) * t; z = a.z + (b.z - a.z) * t;
+                    x += gauss() * 0.03; y += gauss() * 0.03; z += gauss() * 0.03; f = (a.l + t) / (L - 1);
+                }
+                out.set([x, y, z, f], i * 4);
+            }
+            return out;
+        }
 
-        // --- SCROLL INDICATOR HIDE ---
-        const scrollInd = document.getElementById('scrollIndicator');
-        window.addEventListener('scroll', () => {
-            scrollInd.classList.toggle('hidden', window.scrollY > 200);
+        function shapeOrb(N) {
+            // Globe "scanné" en anneaux de latitude + nébuleuse intérieure + anneau incliné
+            const out = new Float32Array(N * 4), rings = 44, R = 6.2, tilt = 0.45;
+            for (let i = 0; i < N; i++) {
+                const k = rnd();
+                let x, y, z, f;
+                if (k < 0.72) {
+                    let j; do { j = (rnd() * rings) | 0; } while (rnd() > Math.sin(Math.PI * (j + 0.5) / rings));
+                    const phi = Math.PI * (j + 0.5) / rings, th = rnd() * Math.PI * 2, r = R + gauss() * 0.04;
+                    x = r * Math.sin(phi) * Math.cos(th); y = r * Math.cos(phi); z = r * Math.sin(phi) * Math.sin(th); f = j / rings;
+                } else if (k < 0.86) {
+                    const r = R * 0.85 * Math.cbrt(rnd()), th = rnd() * Math.PI * 2, ph = Math.acos(2 * rnd() - 1);
+                    x = r * Math.sin(ph) * Math.cos(th); y = r * Math.cos(ph); z = r * Math.sin(ph) * Math.sin(th); f = -1;
+                } else {
+                    const th = rnd() * Math.PI * 2, r = 8.4 + gauss() * 0.25;
+                    const px = Math.cos(th) * r, pz = Math.sin(th) * r, py = gauss() * 0.06;
+                    x = px; y = py * Math.cos(tilt) - pz * Math.sin(tilt); z = py * Math.sin(tilt) + pz * Math.cos(tilt); f = th / (Math.PI * 2);
+                }
+                out.set([x, y, z, f], i * 4);
+            }
+            return out;
+        }
+
+        function shapeECG(N) {
+            // Électrocardiogramme en 3D : plusieurs tracés en profondeur, échantillonnés à longueur d'arc constante
+            const beat = u => 0.12 * Math.exp(-(((u - 0.18) / 0.035) ** 2)) - 0.15 * Math.exp(-(((u - 0.36) / 0.012) ** 2))
+                + 1.0 * Math.exp(-(((u - 0.40) / 0.014) ** 2)) - 0.25 * Math.exp(-(((u - 0.44) / 0.014) ** 2))
+                + 0.28 * Math.exp(-(((u - 0.66) / 0.06) ** 2));
+            const X0 = -7.5, X1 = 7.5, beats = 2.2, S = 3000, pts = [], cum = [0];
+            for (let s = 0; s <= S; s++) {
+                const x = X0 + (X1 - X0) * s / S, u = ((x - X0) / (X1 - X0) * beats + 0.35) % 1;
+                pts.push([x, beat(u) * 4.4 - 0.8]);
+                if (s) { const dx = pts[s][0] - pts[s - 1][0], dy = pts[s][1] - pts[s - 1][1]; cum.push(cum[s - 1] + Math.hypot(dx, dy)); }
+            }
+            const total = cum[S], traces = 3, out = new Float32Array(N * 4);
+            for (let i = 0; i < N; i++) {
+                let x, y, z, f;
+                if (rnd() < 0.8) {
+                    const target = rnd() * total;
+                    let lo = 0, hi = S;
+                    while (lo < hi) { const m = (lo + hi) >> 1; if (cum[m] < target) lo = m + 1; else hi = m; }
+                    const tr = (rnd() ** 2.2 * traces) | 0;           // le tracé avant est le plus dense, deux échos derrière
+                    const amp = 1 - tr * 0.22;
+                    x = pts[lo][0]; y = (pts[lo][1] + 0.8) * amp - 0.8 + gauss() * 0.035; z = 1.2 - tr * 1.4 + gauss() * 0.04;
+                    f = (x - X0) / (X1 - X0);
+                } else {
+                    // grille de moniteur au sol
+                    const gx = rnd() < 0.5;
+                    x = gx ? X0 + rnd() * (X1 - X0) : X0 + Math.round(rnd() * 12) * (X1 - X0) / 12;
+                    z = gx ? 2.2 - Math.round(rnd() * 6) * 0.9 : 2.2 - rnd() * 5.4;
+                    y = -2.6; f = -1;
+                }
+                // légère inclinaison pour montrer la profondeur
+                const a = 0.22, yy = y * Math.cos(a) - z * Math.sin(a), zz = y * Math.sin(a) + z * Math.cos(a);
+                out.set([x, yy, zz, f], i * 4);
+            }
+            return out;
+        }
+
+        function shapeHelix(N) {
+            // Double hélice : brins, barreaux, poussière autour
+            const out = new Float32Array(N * 4), H = 7, R = 2.6, turns = 2.3, rungs = 30, tilt = 0.32;
+            for (let i = 0; i < N; i++) {
+                const k = rnd();
+                let x, y, z, f;
+                if (k < 0.58) {
+                    const t = rnd(), a = t * turns * Math.PI * 2 + (rnd() < 0.5 ? 0 : Math.PI);
+                    x = Math.cos(a) * R + gauss() * 0.07; z = Math.sin(a) * R + gauss() * 0.07; y = -H + 2 * H * t; f = t;
+                } else if (k < 0.9) {
+                    const j = (rnd() * rungs) | 0, t = (j + 0.5) / rungs, a = t * turns * Math.PI * 2, s = rnd() * 2 - 1;
+                    x = Math.cos(a) * R * s; z = Math.sin(a) * R * s; y = -H + 2 * H * t + gauss() * 0.03; f = t;
+                } else {
+                    const a = rnd() * Math.PI * 2, r = 3.5 + rnd() * 2.5;
+                    x = Math.cos(a) * r; z = Math.sin(a) * r; y = -H + 2 * H * rnd(); f = -1;
+                }
+                const xx = x * Math.cos(tilt) - y * Math.sin(tilt), yy = x * Math.sin(tilt) + y * Math.cos(tilt);
+                out.set([xx, yy, z, f], i * 4);
+            }
+            return out;
+        }
+
+        function shapeTerrain(N) {
+            // Paysage de données : maillage ondulé vu en plongée
+            const out = new Float32Array(N * 4), W = 8, D = 5.5, step = 0.55, a = 0.62;
+            const h = (x, z) => 1.0 * Math.sin(x * 0.45) * Math.cos(z * 0.55) + 0.45 * Math.sin(x * 0.95 + z * 0.7)
+                + 1.8 * Math.exp(-(((x - 2.5) ** 2) + ((z + 1) ** 2)) / 5) - 1.0 * Math.exp(-(((x + 3) ** 2) + ((z - 1.5) ** 2)) / 6);
+            const maxR = Math.hypot(W, D);
+            for (let i = 0; i < N; i++) {
+                let x, z;
+                if (rnd() < 0.5) { x = -W + rnd() * 2 * W; z = -D + Math.round(rnd() * (2 * D / step)) * step; }
+                else { z = -D + rnd() * 2 * D; x = -W + Math.round(rnd() * (2 * W / step)) * step; }
+                const y = h(x, z) - 0.5;
+                const yy = y * Math.cos(a) - z * Math.sin(a), zz = y * Math.sin(a) + z * Math.cos(a);
+                out.set([x, yy, zz, Math.hypot(x, z) / maxR], i * 4);
+            }
+            return out;
+        }
+
+        function shapeLattice(N) {
+            // Structure géodésique : deux icosaèdres imbriqués (arêtes + sommets)
+            const edgesOf = (geo) => {
+                const p = geo.attributes.position, map = new Map(), verts = [];
+                const key = (i) => [p.getX(i), p.getY(i), p.getZ(i)].map(v => v.toFixed(3)).join(',');
+                for (let i = 0; i < p.count; i += 3) for (const [m, n] of [[i, i + 1], [i + 1, i + 2], [i + 2, i]]) {
+                    const ka = key(m), kb = key(n), k = ka < kb ? ka + '|' + kb : kb + '|' + ka;
+                    if (!map.has(k)) map.set(k, [[p.getX(m), p.getY(m), p.getZ(m)], [p.getX(n), p.getY(n), p.getZ(n)]]);
+                    verts.push([p.getX(m), p.getY(m), p.getZ(m)]);
+                }
+                return { edges: [...map.values()], verts };
+            };
+            const outer = edgesOf(new THREE.IcosahedronGeometry(6.6, 1)), inner = edgesOf(new THREE.IcosahedronGeometry(3.2, 0));
+            const out = new Float32Array(N * 4);
+            for (let i = 0; i < N; i++) {
+                const set = rnd() < 0.78 ? outer : inner;
+                let x, y, z;
+                if (rnd() < 0.1) {
+                    const v = set.verts[(rnd() * set.verts.length) | 0];
+                    x = v[0] + gauss() * 0.2; y = v[1] + gauss() * 0.2; z = v[2] + gauss() * 0.2;
+                } else {
+                    const [a, b] = set.edges[(rnd() * set.edges.length) | 0], t = rnd();
+                    x = a[0] + (b[0] - a[0]) * t + gauss() * 0.025; y = a[1] + (b[1] - a[1]) * t + gauss() * 0.025; z = a[2] + (b[2] - a[2]) * t + gauss() * 0.025;
+                }
+                out.set([x, y, z, (y + 6.6) / 13.2], i * 4);
+            }
+            return out;
+        }
+
+        function shapeTorus(N) {
+            // Portail : anneau dense + halo d'orbites, face à la caméra (encadre le bloc contact)
+            const out = new Float32Array(N * 4), R = 9.6;
+            for (let i = 0; i < N; i++) {
+                const th = rnd() * Math.PI * 2;
+                let r, depth, f = th / (Math.PI * 2);
+                if (rnd() < 0.7) {
+                    const ph = rnd() * Math.PI * 2, tr = 0.55 * Math.sqrt(rnd());
+                    r = R + Math.cos(ph) * tr; depth = Math.sin(ph) * tr;
+                } else {
+                    r = R + 1.2 + Math.abs(gauss()) * 1.6; depth = gauss() * 0.4; f = -1;
+                }
+                out.set([Math.cos(th) * r * 1.32, Math.sin(th) * r, depth, f], i * 4);
+            }
+            return out;
+        }
+
+        const SHAPES = { neural: shapeNeural, orb: shapeOrb, ecg: shapeECG, helix: shapeHelix, terrain: shapeTerrain, lattice: shapeLattice, torus: shapeTorus };
+        const shapeAttr = {};
+        const getShape = (name) => shapeAttr[name] || (shapeAttr[name] = new THREE.BufferAttribute(SHAPES[name](COUNT), 4));
+
+        // ---------- Géométrie & shader ----------
+        const geo = new THREE.BufferGeometry();
+        const rand = new Float32Array(COUNT * 3);
+        for (let i = 0; i < rand.length; i++) rand[i] = rnd();
+        const randAttr = new THREE.BufferAttribute(rand, 3);
+        geo.setAttribute('position', randAttr); // requis par three.js pour le nombre de points ; non utilisé dans le shader
+        geo.setAttribute('aRand', randAttr);
+
+        const uniforms = {
+            uMorph: { value: 0 }, uTime: { value: 0 }, uSize: { value: isSmall ? 2.6 : 2.2 },
+            uPixelRatio: { value: DPR }, uMotion: { value: reduceMotion ? 0 : 1 }, uIntensity: { value: 1 },
+            uColorA: { value: new THREE.Color(0x00f2fe) }, uColorB: { value: new THREE.Color(0xff007f) }
+        };
+
+        const material = new THREE.ShaderMaterial({
+            uniforms, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+            vertexShader: /* glsl */`
+                attribute vec4 aFrom;
+                attribute vec4 aTo;
+                attribute vec3 aRand;
+                uniform float uMorph, uTime, uSize, uPixelRatio, uMotion, uIntensity;
+                uniform vec3 uColorA, uColorB;
+                varying vec3 vColor;
+                varying float vAlpha;
+                void main() {
+                    // morph décalé par particule : la forme se dissout puis se recompose
+                    float m = clamp((uMorph - aRand.x * 0.35) / 0.65, 0.0, 1.0);
+                    m = m * m * (3.0 - 2.0 * m);
+                    vec3 p = mix(aFrom.xyz, aTo.xyz, m);
+                    float flowCoord = mix(aFrom.w, aTo.w, step(0.5, m));
+                    vec3 dir = normalize(aRand * 2.0 - 1.0 + 1e-4);
+                    p += dir * sin(3.14159 * m) * (1.2 + aRand.y * 3.0);
+
+                    float ph = aRand.z * 6.2831;
+                    p += uMotion * 0.07 * vec3(sin(uTime * 0.7 + ph + p.y * 0.5), cos(uTime * 0.6 + ph + p.x * 0.4), sin(uTime * 0.5 + ph * 1.3));
+
+                    vec4 mv = modelViewMatrix * vec4(p, 1.0);
+                    gl_Position = projectionMatrix * mv;
+
+                    // impulsion lumineuse qui parcourt la forme
+                    float pulse = 0.0;
+                    if (flowCoord >= 0.0) {
+                        float f = fract(uTime * 0.16 - flowCoord);
+                        pulse = smoothstep(0.14, 0.0, f) * uMotion;
+                    }
+
+                    float size = uSize * (0.5 + aRand.y * 0.9) * (1.0 + pulse * 0.7);
+                    gl_PointSize = size * uPixelRatio * (28.0 / -mv.z);
+
+                    float hue = smoothstep(0.62, 1.0, fract(aRand.x * 7.31) + p.y * 0.025);
+                    vColor = mix(mix(uColorA, uColorB, hue), vec3(0.85, 1.0, 1.0), pulse * 0.45);
+                    vAlpha = (0.2 + aRand.y * 0.28 + pulse * 0.32) * uIntensity;
+                }`,
+            fragmentShader: /* glsl */`
+                varying vec3 vColor;
+                varying float vAlpha;
+                void main() {
+                    float d = length(gl_PointCoord - 0.5);
+                    float a = smoothstep(0.5, 0.05, d);
+                    a = a * a * vAlpha;
+                    if (a < 0.004) discard;
+                    gl_FragColor = vec4(vColor, a);
+                }`
+        });
+
+        const points = new THREE.Points(geo, material);
+        points.frustumCulled = false;
+        const pivot = new THREE.Group();   // position / échelle / parallaxe
+        const spinner = new THREE.Group(); // rotation lente propre à certaines formes
+        spinner.add(points); pivot.add(spinner); scene.add(pivot);
+
+        // ---------- Poussière de fond (profondeur, réagit au scroll) ----------
+        const DUST = isSmall ? 700 : 1600;
+        const dustPos = new Float32Array(DUST * 3);
+        for (let i = 0; i < DUST; i++) dustPos.set([(rnd() - 0.5) * 80, (rnd() - 0.5) * 60, -45 + rnd() * 55], i * 3);
+        const dustGeo = new THREE.BufferGeometry();
+        dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPos, 3));
+        const dustMat = new THREE.ShaderMaterial({
+            uniforms: { uScroll: { value: 0 }, uPixelRatio: { value: DPR } },
+            transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+            vertexShader: /* glsl */`
+                uniform float uScroll, uPixelRatio;
+                varying float vA;
+                void main() {
+                    vec3 p = position;
+                    p.y = mod(p.y + uScroll * (0.4 + (p.z + 45.0) / 55.0), 60.0) - 30.0;
+                    vec4 mv = modelViewMatrix * vec4(p, 1.0);
+                    gl_Position = projectionMatrix * mv;
+                    gl_PointSize = 1.6 * uPixelRatio * (28.0 / -mv.z);
+                    vA = 0.35 * smoothstep(80.0, 20.0, -mv.z);
+                }`,
+            fragmentShader: /* glsl */`
+                varying float vA;
+                void main() {
+                    float d = length(gl_PointCoord - 0.5);
+                    gl_FragColor = vec4(vec3(0.6, 0.85, 1.0), smoothstep(0.5, 0.0, d) * vA);
+                }`
+        });
+        const dust = new THREE.Points(dustGeo, dustMat);
+        dust.frustumCulled = false;
+        scene.add(dust);
+
+        // ---------- Correspondance scroll -> forme ----------
+        const sections = [...document.querySelectorAll('section[data-shape]')].map(el => ({
+            el, shape: el.dataset.shape, pos: el.dataset.pos, spin: el.dataset.spin === '1', top: 0, bottom: 0
+        }));
+        sections.forEach(s => getShape(s.shape));
+
+        function measure() {
+            const y = window.scrollY;
+            sections.forEach(s => { const r = s.el.getBoundingClientRect(); s.top = r.top + y; s.bottom = r.bottom + y; });
+        }
+        // Index continu : 2.0 = forme de la 3e section, 2.5 = à mi-chemin entre la 3e et la 4e
+        function targetIndex() {
+            const anchor = window.scrollY + window.innerHeight * 0.5, zone = window.innerHeight * 0.4, n = sections.length;
+            for (let k = 0; k < n; k++) {
+                const s = sections[k];
+                if (anchor < s.bottom || k === n - 1) {
+                    if (k < n - 1 && anchor > s.bottom - zone) return k + (anchor - (s.bottom - zone)) / (2 * zone);
+                    if (k > 0 && anchor < s.top + zone) return k - 1 + (anchor - (s.top - zone)) / (2 * zone);
+                    return k;
+                }
+            }
+            return 0;
+        }
+
+        // Disposition : à droite du texte sur grand écran, centrée (et plus discrète) sur mobile
+        let halfW = 1, isNarrow = false;
+        function layout() {
+            const w = window.innerWidth, h = window.innerHeight;
+            camera.aspect = w / h; camera.updateProjectionMatrix();
+            renderer.setSize(w, h, false);
+            halfW = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.position.z * camera.aspect;
+            isNarrow = w < 900;
+            uniforms.uIntensity.value = isNarrow ? 0.42 : 1;
+            measure();
+        }
+        const offsetFor = (s) => (isNarrow || s.pos === 'center') ? 0 : halfW * 0.48;
+        const scaleFor = (s) => {
+            if (s.pos === 'center') return isNarrow ? THREE.MathUtils.clamp(halfW / 10.5, 0.45, 1) : 1;
+            return isNarrow ? THREE.MathUtils.clamp(halfW / 9, 0.45, 0.9) : THREE.MathUtils.clamp(halfW * 0.5 / 8.5, 0.6, 1.15);
+        };
+
+        layout();
+        window.addEventListener('resize', layout);
+        new ResizeObserver(measure).observe(document.body);
+
+        const mouse = { x: 0, y: 0 }, mouseS = { x: 0, y: 0 };
+        window.addEventListener('pointermove', e => {
+            mouse.x = (e.clientX / window.innerWidth) * 2 - 1;
+            mouse.y = (e.clientY / window.innerHeight) * 2 - 1;
         }, { passive: true });
+
+        // ---------- Boucle ----------
+        let cur = targetIndex(), fromIdx = -1, toIdx = -1, last = performance.now(), t = 0;
+        pivot.position.x = offsetFor(sections[Math.round(cur)]);
+        pivot.scale.setScalar(scaleFor(sections[Math.round(cur)]));
+
+        function frame(now) {
+            const dt = Math.min((now - last) / 1000, 0.05); last = now;
+            if (!reduceMotion) t += dt;
+
+            const target = targetIndex();
+            cur += (target - cur) * (reduceMotion ? 1 : Math.min(1, dt * 5));
+            const n = sections.length;
+            const f = THREE.MathUtils.clamp(Math.floor(cur), 0, n - 1), to = Math.min(f + 1, n - 1);
+            const m = THREE.MathUtils.clamp(cur - f, 0, 1);
+            if (f !== fromIdx) { geo.setAttribute('aFrom', getShape(sections[f].shape)); fromIdx = f; }
+            if (to !== toIdx) { geo.setAttribute('aTo', getShape(sections[to].shape)); toIdx = to; }
+            uniforms.uMorph.value = to === f ? 0 : m;
+            uniforms.uTime.value = t;
+
+            const e = m * m * (3 - 2 * m);
+            const A = sections[f], B = sections[to];
+            const ox = THREE.MathUtils.lerp(offsetFor(A), offsetFor(B), e);
+            const sc = THREE.MathUtils.lerp(scaleFor(A), scaleFor(B), e);
+            pivot.position.x += (ox - pivot.position.x) * Math.min(1, dt * 6);
+            pivot.scale.setScalar(pivot.scale.x + (sc - pivot.scale.x) * Math.min(1, dt * 6));
+
+            // rotation lente pour les formes "en volume", retour face caméra pour les autres
+            const spins = (m < 0.5 ? A : B).spin;
+            if (spins && !reduceMotion) spinner.rotation.y += dt * 0.12;
+            else {
+                const home = Math.round(spinner.rotation.y / (Math.PI * 2)) * Math.PI * 2;
+                spinner.rotation.y += (home - spinner.rotation.y) * Math.min(1, dt * 2);
+            }
+
+            mouseS.x += (mouse.x - mouseS.x) * Math.min(1, dt * 3);
+            mouseS.y += (mouse.y - mouseS.y) * Math.min(1, dt * 3);
+            pivot.rotation.y = -Math.atan(pivot.position.x / camera.position.z) * 0.9 + mouseS.x * 0.25 + Math.sin(t * 0.15) * 0.12;
+            pivot.rotation.x = mouseS.y * 0.15 + Math.sin(t * 0.11) * 0.05;
+
+            dustMat.uniforms.uScroll.value = window.scrollY * 0.006;
+            renderer.render(scene, camera);
+            requestAnimationFrame(frame);
+        }
+        requestAnimationFrame(frame);
     </script>
 </body>
 </html>

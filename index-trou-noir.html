@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nathanaël Epape — Développeur & étudiant en Master IA</title>
+    <meta name="description" content="Portfolio de Sammy Henrick Nathanaël Epape Mandengue : développeur, étudiant en Master Intelligence Artificielle à l'IUT de Douala. Logiciels de gestion, IA et web.">
+    <meta property="og:title" content="Nathanaël Epape — Développeur & étudiant en Master IA">
+    <meta property="og:description" content="Logiciels de gestion, IA et web. Projet phare : IryōSoft, système de gestion hospitalière.">
+    <meta property="og:type" content="website">
+    <meta name="theme-color" content="#05070c">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%2305070c'/%3E%3Ctext x='50%25' y='58%25' text-anchor='middle' dominant-baseline='middle' font-family='monospace' font-size='30' font-weight='700' fill='%2300f2fe'%3ENE%3C/text%3E%3C/svg%3E">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #05070c;
+            --cyan: #00f2fe;
+            --pink: #ff007f;
+            --text: #e8edf2;
+            --muted: #9aa4b0;
+            --dim: #5d6773;
+            --panel: rgba(8, 12, 20, 0.74);
+            --line: rgba(255, 255, 255, 0.08);
+            --mono: 'Share Tech Mono', ui-monospace, monospace;
+            --sans: 'Rajdhani', 'Segoe UI', sans-serif;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: var(--sans); font-weight: 500; font-size: 1.15rem; line-height: 1.55;
+            color: var(--text); overflow-x: hidden;
+            background: radial-gradient(ellipse 80% 60% at 75% 35%, #0b1626 0%, var(--bg) 65%) fixed, var(--bg);
+        }
+        a { color: inherit; }
+        ::selection { background: var(--cyan); color: var(--bg); }
+        :focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; }
+
+        #bg { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 0; pointer-events: none; }
+        .no-webgl #bg { display: none; }
+
+        /* --- HEADER --- */
+        .topbar {
+            position: fixed; top: 0; left: 0; right: 0; z-index: 20;
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 22px 7vw; pointer-events: none;
+        }
+        .topbar a { pointer-events: auto; text-decoration: none; }
+        .brand { font-family: var(--mono); font-size: 1.1rem; letter-spacing: 3px; color: var(--text); }
+        .brand span { color: var(--cyan); }
+        .topbar-cv {
+            font-family: var(--mono); font-size: 0.78rem; letter-spacing: 2px; text-transform: uppercase;
+            color: var(--cyan); border: 1px solid rgba(0, 242, 254, 0.35); padding: 8px 14px;
+            background: rgba(5, 7, 12, 0.6); backdrop-filter: blur(6px); transition: background .25s, color .25s;
+        }
+        .topbar-cv:hover { background: var(--cyan); color: var(--bg); }
+
+        /* --- NAV DOTS --- */
+        .nav-dots { position: fixed; right: 22px; top: 50%; transform: translateY(-50%); z-index: 20; display: flex; flex-direction: column; gap: 14px; }
+        .nav-dot {
+            position: relative; width: 9px; height: 9px; border-radius: 50%; padding: 0; cursor: pointer;
+            background: transparent; border: 1px solid rgba(0, 242, 254, 0.6); transition: all .25s;
+        }
+        .nav-dot { box-shadow: 0 0 0 3px rgba(5, 7, 12, 0.55); }
+        .contact .col > *:not(.btns) { text-shadow: 0 2px 18px rgba(0, 0, 0, 0.9), 0 0 4px rgba(0, 0, 0, 0.8); }
+        .nav-dot.active, .nav-dot:hover { background: var(--cyan); box-shadow: 0 0 10px var(--cyan); }
+        .nav-dot::after {
+            content: attr(data-label); position: absolute; right: 20px; top: 50%; transform: translateY(-50%);
+            font-family: var(--mono); font-size: 0.7rem; letter-spacing: 2px; text-transform: uppercase;
+            color: var(--cyan); white-space: nowrap; opacity: 0; transition: opacity .2s; pointer-events: none;
+        }
+        .nav-dot:hover::after, .nav-dot:focus-visible::after { opacity: 1; }
+
+        /* --- SECTIONS --- */
+        main { position: relative; z-index: 1; }
+        .section { min-height: 100vh; display: flex; align-items: center; padding: 130px 7vw; }
+        .section.center { justify-content: center; text-align: center; }
+        .col { width: min(620px, 100%); }
+        .center .col { width: min(680px, 100%); }
+
+        .kicker { font-family: var(--mono); font-size: 0.8rem; letter-spacing: 3px; text-transform: uppercase; color: var(--cyan); margin-bottom: 14px; }
+        .kicker b { color: var(--pink); font-weight: normal; }
+        h2 { font-size: clamp(2rem, 4vw, 2.9rem); line-height: 1.05; text-transform: uppercase; letter-spacing: 2px; margin-bottom: 22px; font-weight: 700; }
+        h3 { font-size: 1.35rem; line-height: 1.2; letter-spacing: 1px; font-weight: 700; }
+        p { color: var(--muted); }
+        .lead { font-size: 1.25rem; color: #c3cbd4; }
+
+        .panel {
+            position: relative; background: var(--panel); border: 1px solid var(--line);
+            backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); padding: 30px 32px;
+        }
+        .panel::before {
+            content: ''; position: absolute; top: -1px; left: -1px; width: 90px; height: 2px;
+            background: linear-gradient(to right, var(--cyan), transparent);
+        }
+        .panel + .panel { margin-top: 18px; }
+
+        .tags { display: flex; flex-wrap: wrap; gap: 8px; }
+        .tag {
+            font-family: var(--mono); font-size: 0.75rem; letter-spacing: 1px; padding: 4px 10px;
+            border: 1px solid rgba(0, 242, 254, 0.3); color: var(--cyan);
+        }
+        .tag.pink { border-color: rgba(255, 0, 127, 0.35); color: #ff4fa3; }
+        .tag.plain { border-color: var(--line); color: #c3cbd4; }
+
+        /* --- HERO --- */
+        .hero-eyebrow { font-family: var(--mono); font-size: 0.85rem; letter-spacing: 4px; text-transform: uppercase; color: var(--cyan); margin-bottom: 18px; }
+        .hero h1 { font-size: clamp(2.9rem, 7vw, 5.6rem); line-height: 0.98; text-transform: uppercase; letter-spacing: 2px; font-weight: 700; margin-bottom: 22px; }
+        .hero h1 span { background: linear-gradient(90deg, var(--cyan), #4facfe 60%, var(--pink)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+        .hero .lead { max-width: 540px; margin-bottom: 18px; }
+        .typing { font-family: var(--mono); font-size: 0.95rem; color: var(--cyan); min-height: 1.6em; margin-bottom: 34px; }
+        .typing::before { content: '> '; color: var(--pink); }
+        .cursor { display: inline-block; width: 8px; height: 1em; background: var(--cyan); margin-left: 3px; vertical-align: text-bottom; animation: blink .8s steps(1) infinite; }
+        @keyframes blink { 50% { opacity: 0; } }
+        .hero-meta { margin-top: 30px; font-family: var(--mono); font-size: 0.78rem; letter-spacing: 2px; color: var(--dim); text-transform: uppercase; }
+
+        .btns { display: flex; flex-wrap: wrap; gap: 14px; }
+        .center .btns { justify-content: center; }
+        .btn {
+            display: inline-flex; align-items: center; gap: 10px; padding: 14px 26px;
+            font-family: var(--mono); font-size: 0.85rem; letter-spacing: 2px; text-transform: uppercase; text-decoration: none;
+            border: 1px solid var(--cyan); color: var(--bg); background: var(--cyan); transition: all .25s;
+        }
+        .btn:hover { background: #fff; border-color: #fff; box-shadow: 0 0 24px rgba(0, 242, 254, 0.5); }
+        .btn.ghost { background: rgba(5, 7, 12, 0.5); color: var(--cyan); }
+        .btn.ghost:hover { background: var(--cyan); color: var(--bg); }
+        .btn.pink { background: rgba(5, 7, 12, 0.5); color: #fff; border-color: var(--pink); }
+        .btn.pink:hover { background: var(--pink); box-shadow: 0 0 24px rgba(255, 0, 127, 0.5); }
+
+        /* --- PROFIL --- */
+        .pillars { display: grid; gap: 14px; margin-top: 26px; }
+        .pillar { display: grid; grid-template-columns: 110px 1fr; gap: 16px; align-items: baseline; padding-top: 14px; border-top: 1px solid var(--line); }
+        .pillar-name { font-family: var(--mono); font-size: 0.8rem; letter-spacing: 2px; text-transform: uppercase; color: var(--cyan); }
+        .pillar:nth-child(2) .pillar-name { color: #ff4fa3; }
+        .pillar p { font-size: 1.05rem; }
+
+        /* --- PROJET VEDETTE --- */
+        .status { display: inline-flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: 0.75rem; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); margin-bottom: 18px; }
+        .status i { width: 8px; height: 8px; border-radius: 50%; background: #3dff9a; box-shadow: 0 0 8px #3dff9a; animation: pulse 1.6s ease-in-out infinite; }
+        @keyframes pulse { 50% { opacity: .35; } }
+        .feature-title { font-size: clamp(2.4rem, 5vw, 3.4rem); text-transform: none; letter-spacing: 1px; margin-bottom: 4px; }
+        .feature-sub { font-family: var(--mono); font-size: 0.9rem; color: var(--cyan); margin-bottom: 18px; letter-spacing: 1px; }
+        .modules { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 22px 0; }
+        .module { border: 1px solid var(--line); padding: 12px 14px; background: rgba(255, 255, 255, 0.02); }
+        .module b { display: block; font-size: 1.05rem; color: var(--text); }
+        .module span { font-size: 0.92rem; color: var(--muted); }
+        .meta-row { display: flex; flex-wrap: wrap; gap: 8px 22px; font-family: var(--mono); font-size: 0.78rem; letter-spacing: 1px; color: var(--dim); margin-top: 18px; }
+        .meta-row strong { color: var(--muted); font-weight: normal; }
+
+        /* --- TIMELINE --- */
+        .timeline { position: relative; padding-left: 26px; }
+        .timeline::before { content: ''; position: absolute; left: 4px; top: 8px; bottom: 8px; width: 1px; background: linear-gradient(to bottom, var(--cyan), var(--pink), transparent); }
+        .t-item { position: relative; padding-bottom: 26px; }
+        .t-item:last-child { padding-bottom: 0; }
+        .t-item::before { content: ''; position: absolute; left: -26px; top: 8px; width: 9px; height: 9px; border-radius: 50%; background: var(--bg); border: 1px solid var(--cyan); box-shadow: 0 0 8px rgba(0, 242, 254, 0.6); }
+        .t-date { font-family: var(--mono); font-size: 0.78rem; letter-spacing: 1.5px; color: #ff4fa3; margin-bottom: 4px; }
+        .t-org { font-family: var(--mono); font-size: 0.85rem; color: var(--cyan); margin: 3px 0 8px; }
+        .t-item ul { list-style: none; }
+        .t-item li { position: relative; padding-left: 16px; color: var(--muted); font-size: 1.03rem; margin-bottom: 3px; }
+        .t-item li::before { content: '›'; position: absolute; left: 0; color: var(--cyan); }
+
+        /* --- PROJETS --- */
+        .project-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 10px; }
+        .project-year { font-family: var(--mono); font-size: 0.85rem; color: #ff4fa3; white-space: nowrap; }
+        .project-note { font-family: var(--mono); font-size: 0.7rem; letter-spacing: 1px; color: var(--dim); margin-bottom: 10px; text-transform: uppercase; }
+        .project p { margin-bottom: 14px; font-size: 1.05rem; }
+        .quote { border-left: 2px solid var(--cyan); padding: 10px 14px; margin-top: 16px; background: rgba(0, 242, 254, 0.04); color: #d6dde4; font-style: italic; font-size: 1.02rem; }
+        .quote span { display: block; font-style: normal; font-family: var(--mono); font-size: 0.75rem; color: var(--cyan); margin-top: 6px; letter-spacing: 1px; }
+
+        /* --- COMPÉTENCES --- */
+        .skill-group + .skill-group { margin-top: 20px; }
+        .skill-group h4 { font-family: var(--mono); font-weight: normal; font-size: 0.78rem; letter-spacing: 2px; text-transform: uppercase; color: var(--dim); margin-bottom: 10px; }
+        .langs { display: flex; flex-wrap: wrap; gap: 8px 28px; }
+        .langs div { font-size: 1.05rem; }
+        .langs span { font-family: var(--mono); font-size: 0.8rem; color: var(--cyan); margin-left: 8px; }
+
+        /* --- CONTACT --- */
+        .contact h2 { font-size: clamp(2.2rem, 5vw, 3.6rem); }
+        .contact .lead { margin: 0 auto 32px; max-width: 520px; }
+        .contact-list { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 26px; margin-top: 34px; font-family: var(--mono); font-size: 0.85rem; letter-spacing: 1px; }
+        .contact-list a { color: var(--muted); text-decoration: none; display: inline-flex; align-items: center; gap: 8px; transition: color .2s; }
+        .contact-list a:hover { color: var(--cyan); }
+        .contact-list svg { width: 15px; height: 15px; fill: currentColor; }
+        .contact-loc { margin-top: 18px; font-family: var(--mono); font-size: 0.78rem; letter-spacing: 2px; color: var(--dim); text-transform: uppercase; }
+        footer { position: relative; z-index: 1; text-align: center; padding: 0 7vw 30px; font-family: var(--mono); font-size: 0.72rem; letter-spacing: 2px; color: var(--dim); }
+
+        /* --- REVEAL --- */
+        .reveal { opacity: 0; transform: translateY(24px); transition: opacity .8s ease, transform .8s cubic-bezier(.2,.8,.2,1); }
+        .reveal.in { opacity: 1; transform: none; }
+
+        @media (max-width: 900px) {
+            body { font-size: 1.08rem; }
+            .section { padding: 110px 6vw 80px; }
+            .panel { background: rgba(8, 12, 20, 0.86); padding: 24px 20px; }
+            .nav-dots { right: 10px; }
+            .nav-dot::after { display: none; }
+            .pillar { grid-template-columns: 1fr; gap: 4px; }
+            .modules { grid-template-columns: 1fr; }
+            .topbar { padding: 16px 6vw; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            html { scroll-behavior: auto; }
+            .reveal { opacity: 1; transform: none; transition: none; }
+            .status i, .cursor { animation: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="bg" aria-hidden="true"></canvas>
+
+    <header class="topbar">
+        <a href="#accueil" class="brand" aria-label="Retour en haut">NE<span>.</span></a>
+        <a href="CV_Nathanael_Epape.pdf" class="topbar-cv" download>CV ↓</a>
+    </header>
+
+    <nav class="nav-dots" id="navDots" aria-label="Sections"></nav>
+
+    <main>
+        <!-- 01 — ACCUEIL -->
+        <section class="section hero" id="accueil" data-label="Accueil" data-shape="neural" data-pos="right" data-spin="1">
+            <div class="col">
+                <div class="hero-eyebrow">Epape Mandengue Sammy Henrick Nathanaël</div>
+                <h1>Développeur<br>&amp; étudiant<br>en <span>IA</span></h1>
+                <p class="lead">Master Intelligence Artificielle à l'IUT de Douala. Je conçois des logiciels métier, de la gestion hospitalière au web, en combinant code, IA et sens de l'organisation.</p>
+                <div class="typing" id="typing" aria-hidden="true"></div>
+                <div class="btns">
+                    <a href="CV_Nathanael_Epape.pdf" class="btn" download>Télécharger le CV</a>
+                    <a href="#contact" class="btn ghost">Me contacter</a>
+                </div>
+                <div class="hero-meta">Douala, Kotto — Cameroun</div>
+            </div>
+        </section>
+
+        <!-- 02 — PROFIL -->
+        <section class="section" id="profil" data-label="Profil" data-shape="orb" data-pos="right" data-spin="1">
+            <div class="col">
+                <div class="panel reveal">
+                    <div class="kicker">// 01 <b>—</b> Profil</div>
+                    <h2>Un profil hybride</h2>
+                    <p class="lead">Diplômé en Génie Logiciel et en Organisation et Gestion Administrative, aujourd'hui en Master d'Intelligence Artificielle. Je relie la technique, l'IA et la coordination de projet.</p>
+                    <div class="pillars">
+                        <div class="pillar">
+                            <div class="pillar-name">Technique</div>
+                            <p>Génie logiciel, conception de bases de données, intégration web, applications desktop.</p>
+                        </div>
+                        <div class="pillar">
+                            <div class="pillar-name">IA</div>
+                            <p>Développement assisté par IA, automatisation, analyse et débogage de code assistés par IA.</p>
+                        </div>
+                        <div class="pillar">
+                            <div class="pillar-name">Organisation</div>
+                            <p>Gestion administrative, modélisation de processus métiers, coordination d'équipes, rédaction technique.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 03 — PROJET VEDETTE -->
+        <section class="section" id="iryosoft" data-label="IryōSoft" data-shape="ecg" data-pos="right" data-spin="0">
+            <div class="col">
+                <div class="panel reveal">
+                    <div class="kicker">// 02 <b>—</b> Projet phare</div>
+                    <div class="status"><i></i> En développement · 2025 – présent</div>
+                    <h2 class="feature-title">IryōSoft</h2>
+                    <div class="feature-sub">Système de gestion hospitalière end-to-end</div>
+                    <p>Projet personnel dont je suis concepteur et développeur principal : de l'étude des besoins à l'architecture, un système qui numérise la gestion d'un hôpital. En lien direct avec mes stages en milieu hospitalier.</p>
+                    <div class="modules">
+                        <div class="module"><b>Dossiers patients</b><span>Création, suivi, historique</span></div>
+                        <div class="module"><b>Stocks</b><span>Suivi des consommables et médicaments</span></div>
+                        <div class="module"><b>Tableaux de bord</b><span>Indicateurs pour la direction</span></div>
+                        <div class="module"><b>Caisse sécurisée</b><span>Encaissements et traçabilité</span></div>
+                    </div>
+                    <div class="tags">
+                        <span class="tag">Django</span><span class="tag">Python</span><span class="tag">.NET</span><span class="tag">Electron</span>
+                    </div>
+                    <div class="meta-row"><span><strong>Rôle :</strong> conception &amp; développement</span><span><strong>Code :</strong> privé, en cours</span></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 04 — EXPÉRIENCE -->
+        <section class="section" id="experience" data-label="Expérience" data-shape="helix" data-pos="right" data-spin="1">
+            <div class="col">
+                <div class="panel reveal">
+                    <div class="kicker">// 03 <b>—</b> Expérience</div>
+                    <h2>Parcours pro</h2>
+                    <div class="timeline">
+                        <div class="t-item">
+                            <div class="t-date">Avril – Mai 2026</div>
+                            <h3>Coordinateur technique et créatif</h3>
+                            <div class="t-org">Douala International Film Festival (DIFF) · 1ʳᵉ édition</div>
+                            <ul>
+                                <li>Coordination des flux de travail et production des documents officiels du festival</li>
+                                <li>Création des supports visuels de communication et de la plateforme web du festival</li>
+                                <li>Résolution d'incidents informatiques sensibles, dont la récupération d'un fichier média important</li>
+                            </ul>
+                        </div>
+                        <div class="t-item">
+                            <div class="t-date">2025 – présent</div>
+                            <h3>Assistant communication visuelle</h3>
+                            <div class="t-org">Colombe de Gloire Travels &amp; Centre de Formation Professionnelle Colombe de Gloire</div>
+                            <ul>
+                                <li>Conception d'affiches publicitaires, banderoles, t-shirts et autres supports de communication</li>
+                            </ul>
+                        </div>
+                        <div class="t-item">
+                            <div class="t-date">2025 – 2026</div>
+                            <h3>Stage — Analyste en informatique médicale</h3>
+                            <ul>
+                                <li>Conception, gestion et amélioration des logiciels et systèmes utilisés pour les dossiers patients et la gestion des soins</li>
+                            </ul>
+                        </div>
+                        <div class="t-item">
+                            <div class="t-date">2024 – Août 2026</div>
+                            <h3>Stage — Assistant de direction</h3>
+                            <div class="t-org">Hôpital de District de Bangue</div>
+                            <ul>
+                                <li>Rédaction de rapports administratifs</li>
+                                <li>Formation du personnel à la bureautique</li>
+                                <li>Technicien d'information médicale (TIM)</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 05 — PROJETS -->
+        <section class="section" id="projets" data-label="Projets" data-shape="terrain" data-pos="right" data-spin="0">
+            <div class="col">
+                <div class="reveal" style="margin-bottom:22px;">
+                    <div class="kicker">// 04 <b>—</b> Autres projets</div>
+                    <h2 style="margin-bottom:0;">Réalisations</h2>
+                </div>
+
+                <article class="panel project reveal">
+                    <div class="project-head"><h3>Green Project</h3><span class="project-year">2025</span></div>
+                    <div class="project-note">Code non public · confidentialité client</div>
+                    <p>Application desktop et web connectée à des capteurs IoT pour suivre en temps réel l'évolution d'une plantation.</p>
+                    <div class="tags"><span class="tag">C#</span><span class="tag">Node.js</span><span class="tag">IoT / capteurs</span><span class="tag pink">Desktop + Web</span></div>
+                    <div class="quote">« Nous avons accès aux données de nos cultures peu importe la distance grâce à ce système. »<span>— Cultivateur, projet pilote</span></div>
+                </article>
+
+                <article class="panel project reveal">
+                    <div class="project-head"><h3>Smart Learning</h3><span class="project-year">2026</span></div>
+                    <div class="project-note">Code non public · confidentialité client</div>
+                    <p>Plateforme d'e-learning qui utilise l'IA pour personnaliser l'apprentissage et rendre les révisions dynamiques.</p>
+                    <div class="tags"><span class="tag">React</span><span class="tag">Python / IA</span><span class="tag">MongoDB</span><span class="tag pink">E-learning</span></div>
+                    <div class="quote">« J'ai pu me préparer à temps pour mon contrôle en utilisant juste Smart Learning. »<span>— Étudiant en faculté de droit</span></div>
+                </article>
+
+                <article class="panel project reveal">
+                    <div class="project-head"><h3>Digital Marketing</h3><span class="project-year">2025</span></div>
+                    <div class="project-note">Code non public · confidentialité client</div>
+                    <p>Plateforme web de promotion des offres d'une entreprise.</p>
+                    <div class="tags"><span class="tag">HTML / CSS</span><span class="tag">JavaScript</span><span class="tag pink">Landing page</span></div>
+                    <div class="quote">« Malgré nos débuts difficiles, nous avons pu nous relever grâce à cette stratégie digitale. »<span>— Responsable communication</span></div>
+                </article>
+
+                <article class="panel project reveal">
+                    <div class="project-head"><h3>DIFF — site du festival</h3><span class="project-year">2026</span></div>
+                    <p>Plateforme web de promotion du Douala International Film Festival et de ses activités.</p>
+                    <div class="tags"><span class="tag">HTML / CSS</span><span class="tag">JavaScript</span><span class="tag pink">Landing page</span></div>
+                    <div class="quote">« Le festival a gagné en visibilité grâce à cette plateforme web, attirant un public plus large et diversifié. »<span>— Responsable communication</span></div>
+                </article>
+            </div>
+        </section>
+
+        <!-- 06 — FORMATION -->
+        <section class="section" id="formation" data-label="Formation" data-shape="lattice" data-pos="right" data-spin="1">
+            <div class="col">
+                <div class="panel reveal">
+                    <div class="kicker">// 05 <b>—</b> Formation</div>
+                    <h2>Formation</h2>
+                    <div class="timeline">
+                        <div class="t-item">
+                            <div class="t-date">Depuis janvier 2026</div>
+                            <h3>Master — Intelligence Artificielle</h3>
+                            <div class="t-org">IUT de Douala</div>
+                            <ul><li>Axes : RAG, NLP, systèmes décisionnels</li></ul>
+                        </div>
+                        <div class="t-item">
+                            <div class="t-date">2024 – 2025</div>
+                            <h3>Licence — Génie Logiciel</h3>
+                            <div class="t-org">IUT de Douala</div>
+                        </div>
+                        <div class="t-item">
+                            <div class="t-date">2022 – 2024</div>
+                            <h3>DUT — Organisation et Gestion Administrative</h3>
+                            <div class="t-org">IUT de Douala</div>
+                        </div>
+                        <div class="t-item">
+                            <div class="t-date">2022</div>
+                            <h3>Baccalauréat — Sciences Économiques et Sociales</h3>
+                            <div class="t-org">Collège NAL · Douala</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 07 — COMPÉTENCES -->
+        <section class="section" id="competences" data-label="Compétences" data-shape="neural" data-pos="right" data-spin="1">
+            <div class="col">
+                <div class="panel reveal">
+                    <div class="kicker">// 06 <b>—</b> Compétences</div>
+                    <h2>Boîte à outils</h2>
+                    <div class="skill-group">
+                        <h4>Développement</h4>
+                        <div class="tags">
+                            <span class="tag">Python</span><span class="tag">Django</span><span class="tag">.NET / C#</span><span class="tag">Electron</span>
+                            <span class="tag">React</span><span class="tag">Node.js</span><span class="tag">PHP</span><span class="tag">HTML / CSS / JS</span><span class="tag">Three.js</span>
+                        </div>
+                    </div>
+                    <div class="skill-group">
+                        <h4>Données &amp; IA</h4>
+                        <div class="tags">
+                            <span class="tag">SQL / MySQL</span><span class="tag">MongoDB</span><span class="tag">Conception de BDD</span>
+                            <span class="tag pink">Développement assisté par IA</span><span class="tag pink">Automatisation</span><span class="tag pink">Débogage assisté par IA</span>
+                        </div>
+                    </div>
+                    <div class="skill-group">
+                        <h4>Organisation</h4>
+                        <div class="tags">
+                            <span class="tag plain">Modélisation de processus métiers</span><span class="tag plain">Gestion administrative</span>
+                            <span class="tag plain">Coordination d'équipes</span><span class="tag plain">Rédaction technique</span>
+                        </div>
+                    </div>
+                    <div class="skill-group">
+                        <h4>Qualités</h4>
+                        <div class="tags">
+                            <span class="tag plain">Esprit d'analyse</span><span class="tag plain">Adaptation rapide</span><span class="tag plain">Gestion du stress</span>
+                            <span class="tag plain">Résolution de problèmes complexes</span><span class="tag plain">Rigueur</span><span class="tag plain">Esprit d'équipe</span>
+                        </div>
+                    </div>
+                    <div class="skill-group">
+                        <h4>Langues</h4>
+                        <div class="langs">
+                            <div>Français <span>courant</span></div>
+                            <div>Anglais <span>technique / professionnel</span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 08 — CONTACT -->
+        <section class="section center contact" id="contact" data-label="Contact" data-shape="torus" data-pos="center" data-spin="0">
+            <div class="col reveal">
+                <div class="kicker">// liaison établie</div>
+                <h2>Un projet, un stage,<br>une question ?</h2>
+                <p class="lead">Je réponds rapidement par WhatsApp ou par email.</p>
+                <div class="btns">
+                    <a href="https://wa.me/237672428288" class="btn" target="_blank" rel="noopener">WhatsApp</a>
+                    <a href="mailto:nathanepape@gmail.com" class="btn pink">Email</a>
+                </div>
+                <div class="contact-list">
+                    <a href="mailto:nathanepape@gmail.com">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4H4a2 2 0 00-2 2v12a2 2 0 002 2h16a2 2 0 002-2V6a2 2 0 00-2-2zm0 4.2l-8 5-8-5V6l8 5 8-5v2.2z"/></svg>
+                        nathanepape@gmail.com
+                    </a>
+                    <a href="tel:+237672428288">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>
+                        +237 672 428 288
+                    </a>
+                    <a href="tel:+237621388119">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>
+                        +237 621 388 119
+                    </a>
+                    <a href="https://github.com/Nathan234580975?tab=repositories" target="_blank" rel="noopener">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0C5.374 0 0 5.373 0 12c0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0112 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576C20.566 21.797 24 17.3 24 12c0-6.627-5.373-12-12-12z"/></svg>
+                        GitHub
+                    </a>
+                </div>
+                <div class="contact-loc">Douala, Kotto — Cameroun</div>
+            </div>
+        </section>
+    </main>
+
+    <footer>© 2026 Nathanaël Epape</footer>
+
+    <!-- ============ INTERFACE (indépendante de la 3D) ============ -->
+    <script>
+        const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        // Ligne "terminal" du hero
+        (function typing() {
+            const el = document.getElementById('typing');
+            const phrases = [
+                'systèmes de gestion hospitalière',
+                'développement assisté par IA',
+                'intégration web & bases de données',
+                'coordination de projets'
+            ];
+            if (reduceMotion) { el.textContent = phrases[0]; return; }
+            let p = 0, c = 0, del = false;
+            const cursor = '<span class="cursor"></span>';
+            (function tick() {
+                const s = phrases[p];
+                c += del ? -1 : 1;
+                el.innerHTML = s.slice(0, c) + cursor;
+                if (!del && c === s.length) { del = true; return setTimeout(tick, 1800); }
+                if (del && c === 0) { del = false; p = (p + 1) % phrases.length; return setTimeout(tick, 350); }
+                setTimeout(tick, del ? 28 : 55);
+            })();
+        })();
+
+        // Apparition des blocs au scroll
+        const revealObs = new IntersectionObserver(entries => {
+            entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); revealObs.unobserve(e.target); } });
+        }, { threshold: 0.12 });
+        document.querySelectorAll('.reveal').forEach(el => revealObs.observe(el));
+
+        // Points de navigation
+        const navSections = [...document.querySelectorAll('section[data-label]')];
+        const dotsBox = document.getElementById('navDots');
+        const dots = navSections.map(sec => {
+            const b = document.createElement('button');
+            b.className = 'nav-dot';
+            b.dataset.label = sec.dataset.label;
+            b.setAttribute('aria-label', sec.dataset.label);
+            b.addEventListener('click', () => sec.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth' }));
+            dotsBox.appendChild(b);
+            return b;
+        });
+        function updateDots() {
+            const mid = window.innerHeight / 2;
+            let idx = 0;
+            navSections.forEach((s, i) => { if (s.getBoundingClientRect().top <= mid) idx = i; });
+            dots.forEach((d, i) => d.classList.toggle('active', i === idx));
+        }
+        window.addEventListener('scroll', updateDots, { passive: true });
+        updateDots();
+    </script>
+
+    <!-- ============ SCÈNE 3D : trou noir avec lentille gravitationnelle (ray marching) ============ -->
+    <script type="module">
+        import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
+
+        const canvas = document.getElementById('bg');
+        const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const isSmall = Math.min(window.innerWidth, window.innerHeight) < 600;
+
+        let renderer;
+        try {
+            renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: 'high-performance' });
+        } catch (e) {
+            document.documentElement.classList.add('no-webgl');
+            throw e;
+        }
+        // Résolution dynamique : on calcule moins de pixels si la machine peine (le rendu est doux, ça ne se voit pas)
+        let scale = isSmall ? 0.45 : 0.6;
+        const MIN_SCALE = 0.3, MAX_SCALE = isSmall ? 0.6 : 0.85;
+        renderer.setPixelRatio(scale);
+        renderer.setSize(window.innerWidth, window.innerHeight, false);
+
+        const scene = new THREE.Scene();
+        const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+
+        const uniforms = {
+            uRes: { value: new THREE.Vector2() },
+            uTime: { value: 0 },
+            uCamPos: { value: new THREE.Vector3(0, 2, 30) },
+            uCamRight: { value: new THREE.Vector3(1, 0, 0) },
+            uCamUp: { value: new THREE.Vector3(0, 1, 0) },
+            uCamFwd: { value: new THREE.Vector3(0, 0, -1) },
+            uOffset: { value: new THREE.Vector2(0, 0) },
+            uIntensity: { value: 1 },
+            uZoom: { value: 1.8 }
+        };
+
+        const material = new THREE.ShaderMaterial({
+            uniforms, depthTest: false, depthWrite: false,
+            vertexShader: /* glsl */`
+                void main() { gl_Position = vec4(position.xy, 0.0, 1.0); }`,
+            fragmentShader: /* glsl */`
+                precision highp float;
+                uniform vec2 uRes, uOffset;
+                uniform float uTime, uIntensity, uZoom;
+                uniform vec3 uCamPos, uCamRight, uCamUp, uCamFwd;
+
+                const vec3 CYAN = vec3(0.0, 0.95, 1.0);
+                const vec3 PINK = vec3(1.0, 0.0, 0.5);
+                const float DISK_IN = 2.6;   // rayon de Schwarzschild = 1
+                const float DISK_OUT = 11.0;
+
+                float hash(vec3 p) { p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+                float noise(vec3 x) {
+                    vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f);
+                    return mix(mix(mix(hash(i), hash(i + vec3(1,0,0)), f.x), mix(hash(i + vec3(0,1,0)), hash(i + vec3(1,1,0)), f.x), f.y),
+                               mix(mix(hash(i + vec3(0,0,1)), hash(i + vec3(1,0,1)), f.x), mix(hash(i + vec3(0,1,1)), hash(i + vec3(1,1,1)), f.x), f.y), f.z);
+                }
+                float fbm(vec3 p) { float v = 0.0, a = 0.5; for (int i = 0; i < 4; i++) { v += a * noise(p); p *= 2.03; a *= 0.5; } return v; }
+
+                // Ciel : étoiles + nébuleuse très discrète, vus à travers la lentille
+                vec3 sky(vec3 d) {
+                    vec3 col = vec3(0.0);
+                    for (int l = 0; l < 2; l++) {
+                        float k = l == 0 ? 90.0 : 190.0;
+                        vec3 p = d * k, c = floor(p), f = fract(p) - 0.5;
+                        float h = hash(c + float(l) * 13.1);
+                        if (h > 0.965) {
+                            vec3 o = vec3(hash(c + 1.7), hash(c + 3.1), hash(c + 5.3)) - 0.5;
+                            float s = length(f - o * 0.6);
+                            float b = smoothstep(0.09, 0.0, s) * (h - 0.965) * 30.0;
+                            col += b * mix(vec3(0.75, 0.9, 1.0), vec3(1.0, 0.75, 0.9), hash(c + 7.7)) * (l == 0 ? 1.0 : 0.6);
+                        }
+                    }
+                    float n = fbm(d * 2.2 + 3.0);
+                    col += (CYAN * 0.5 + vec3(0.0, 0.1, 0.25)) * smoothstep(0.45, 0.85, n) * 0.05;
+                    col += PINK * smoothstep(0.55, 0.9, fbm(d * 1.6 - 7.0)) * 0.035;
+                    return col;
+                }
+
+                // Disque d'accrétion : rotation différentielle, effet Doppler (côté qui approche plus brillant et plus cyan)
+                vec4 disk(vec3 p, vec3 rayDir) {
+                    float r = length(p.xz);
+                    if (r < DISK_IN || r > DISK_OUT) return vec4(0.0);
+                    float omega = 1.6 / pow(r, 1.5);
+                    float ang = atan(p.z, p.x) + uTime * omega;
+                    vec3 q = vec3(cos(ang) * r, sin(ang) * r, r * 0.35);
+                    float turb = fbm(q * 0.9) * 0.65 + fbm(vec3(r * 3.0, ang * 2.0, 1.0)) * 0.45;
+                    float profile = pow(DISK_IN / r, 1.6) * smoothstep(DISK_IN, DISK_IN + 0.6, r) * smoothstep(DISK_OUT, DISK_OUT - 3.5, r);
+                    float t = clamp((r - DISK_IN) / (DISK_OUT - DISK_IN), 0.0, 1.0);
+                    vec3 base = mix(mix(vec3(0.85, 1.0, 1.0), CYAN, smoothstep(0.0, 0.25, t)), PINK, smoothstep(0.25, 0.9, t));
+
+                    vec3 orbit = normalize(vec3(-p.z, 0.0, p.x));
+                    float v = sqrt(0.5 / r);
+                    float dop = 1.0 + 1.6 * v * dot(orbit, -rayDir);
+                    float beam = pow(max(dop, 0.05), 3.0);
+                    vec3 col = mix(base, dop > 1.0 ? vec3(0.8, 1.0, 1.0) : PINK, clamp(abs(dop - 1.0) * 0.8, 0.0, 0.6));
+
+                    float density = profile * (0.35 + turb);
+                    float a = clamp(density * 1.4, 0.0, 0.95);
+                    return vec4(col * density * beam * 2.2, a);
+                }
+
+                void main() {
+                    vec2 uv = (gl_FragCoord.xy - 0.5 * uRes) / uRes.y - uOffset;
+                    vec3 dir = normalize(uCamFwd * uZoom + uCamRight * uv.x + uCamUp * uv.y);
+                    vec3 pos = uCamPos, vel = dir;
+                    vec3 hv = cross(pos, vel);
+                    float h2 = dot(hv, hv);
+
+                    vec3 col = vec3(0.0);
+                    float alpha = 0.0, glow = 0.0;
+                    bool captured = false;
+
+                    for (int i = 0; i < 140; i++) {
+                        float r2 = dot(pos, pos), r = sqrt(r2);
+                        if (r < 1.0) { captured = true; break; }
+                        if (r > 45.0 && dot(pos, vel) > 0.0) break;
+                        float dt = clamp(0.09 * r, 0.03, 1.4);
+                        vec3 acc = -1.5 * h2 * pos / (r2 * r2 * r);   // courbure de la lumière (Schwarzschild)
+                        vec3 prev = pos;
+                        vel += acc * dt;
+                        pos += vel * dt;
+                        glow += dt * exp(-(r - 1.3) * 2.2) * 0.06;
+                        if (prev.y * pos.y < 0.0) {
+                            vec3 hit = mix(prev, pos, prev.y / (prev.y - pos.y));
+                            vec4 d = disk(hit, normalize(vel));
+                            col += (1.0 - alpha) * d.rgb;
+                            alpha += (1.0 - alpha) * d.a;
+                            if (alpha > 0.97) break;
+                        }
+                    }
+                    if (!captured) col += (1.0 - alpha) * sky(normalize(vel));
+                    col += (captured ? glow * 0.12 : glow) * mix(CYAN, vec3(1.0), 0.3) * (1.0 - alpha * 0.5);
+
+                    col *= uIntensity;
+                    col = 1.0 - exp(-col * 1.3);                 // tone mapping doux
+                    col = pow(col, vec3(0.9));
+                    // vignette + fond du site
+                    vec2 sv = gl_FragCoord.xy / uRes - 0.5;
+                    col *= 1.0 - dot(sv, sv) * 0.6;
+                    col += vec3(0.02, 0.027, 0.047) * (1.0 - col);
+                    gl_FragColor = vec4(col, 1.0);
+                }`
+        });
+        scene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), material));
+
+        // ---------- Caméra par section ----------
+        // dist : distance au trou noir, incl : élévation au-dessus du disque (degrés), zoom : focale
+        const SHOTS = {
+            neural:  { dist: 32, incl: 7,  zoom: 1.9, bright: 1 },
+            orb:     { dist: 26, incl: 22, zoom: 1.9, bright: 0.9 },
+            ecg:     { dist: 22, incl: 3,  zoom: 2.0, bright: 0.9 },
+            helix:   { dist: 26, incl: 40, zoom: 1.9, bright: 0.85 },
+            terrain: { dist: 36, incl: 68, zoom: 1.9, bright: 0.8 },
+            lattice: { dist: 22, incl: 12, zoom: 2.0, bright: 0.9 },
+            torus:   { dist: 17, incl: 9,  zoom: 1.5, bright: 0.55 }
+        };
+        const sections = [...document.querySelectorAll('section[data-shape]')].map(el => ({
+            el, shot: SHOTS[el.dataset.shape] || SHOTS.neural, pos: el.dataset.pos, top: 0, bottom: 0
+        }));
+
+        function measure() {
+            const y = window.scrollY;
+            sections.forEach(s => { const r = s.el.getBoundingClientRect(); s.top = r.top + y; s.bottom = r.bottom + y; });
+        }
+        function targetIndex() {
+            const anchor = window.scrollY + window.innerHeight * 0.5, zone = window.innerHeight * 0.45, n = sections.length;
+            for (let k = 0; k < n; k++) {
+                const s = sections[k];
+                if (anchor < s.bottom || k === n - 1) {
+                    if (k < n - 1 && anchor > s.bottom - zone) return k + (anchor - (s.bottom - zone)) / (2 * zone);
+                    if (k > 0 && anchor < s.top + zone) return k - 1 + (anchor - (s.top - zone)) / (2 * zone);
+                    return k;
+                }
+            }
+            return 0;
+        }
+
+        let aspect = 1, isNarrow = false;
+        function layout() {
+            const w = window.innerWidth, h = window.innerHeight;
+            aspect = w / h; isNarrow = w < 900;
+            renderer.setPixelRatio(scale);
+            renderer.setSize(w, h, false);
+            const buf = renderer.getDrawingBufferSize(new THREE.Vector2());
+            uniforms.uRes.value.copy(buf);
+                        measure();
+        }
+        // Décalage écran : trou noir à droite du texte, centré pour le contact et sur mobile
+        const offsetFor = (s) => (isNarrow || s.pos === 'center') ? 0 : aspect * 0.5 * 0.5;
+        const distFor = (s) => s.shot.dist * (isNarrow ? (s.pos === 'center' ? 1.5 : 1.25) : 1);
+
+        layout();
+        window.addEventListener('resize', layout);
+        new ResizeObserver(measure).observe(document.body);
+
+        const mouse = { x: 0, y: 0 }, mouseS = { x: 0, y: 0 };
+        window.addEventListener('pointermove', e => {
+            mouse.x = (e.clientX / window.innerWidth) * 2 - 1;
+            mouse.y = (e.clientY / window.innerHeight) * 2 - 1;
+        }, { passive: true });
+
+        const lerp = THREE.MathUtils.lerp;
+        const smooth = (x) => x * x * (3 - 2 * x);
+        let cur = targetIndex(), last = performance.now(), t = 0;
+        const cam = { dist: distFor(sections[0]), incl: sections[0].shot.incl, zoom: sections[0].shot.zoom, off: offsetFor(sections[0]), bright: sections[0].shot.bright };
+        const fwd = new THREE.Vector3(), right = new THREE.Vector3(), up = new THREE.Vector3(), worldUp = new THREE.Vector3(0, 1, 0);
+        let frameTimes = [], lastAdjust = 0;
+
+        function frame(now) {
+            const dtMs = now - last, dt = Math.min(dtMs / 1000, 0.05); last = now;
+            if (!reduceMotion) t += dt;
+
+            const target = targetIndex();
+            cur += (target - cur) * (reduceMotion ? 1 : Math.min(1, dt * 3));
+            const n = sections.length, f = THREE.MathUtils.clamp(Math.floor(cur), 0, n - 1), to = Math.min(f + 1, n - 1);
+            const e = smooth(THREE.MathUtils.clamp(cur - f, 0, 1));
+            const A = sections[f], B = sections[to];
+            const k = Math.min(1, dt * 4);
+            cam.dist += (lerp(distFor(A), distFor(B), e) - cam.dist) * k;
+            cam.incl += (lerp(A.shot.incl, B.shot.incl, e) - cam.incl) * k;
+            cam.zoom += (lerp(A.shot.zoom, B.shot.zoom, e) - cam.zoom) * k;
+            cam.off  += (lerp(offsetFor(A), offsetFor(B), e) - cam.off) * k;
+            cam.bright += (lerp(A.shot.bright, B.shot.bright, e) * (isNarrow ? 0.6 : 1) - cam.bright) * k;
+            uniforms.uIntensity.value = cam.bright;
+
+            mouseS.x += (mouse.x - mouseS.x) * Math.min(1, dt * 2);
+            mouseS.y += (mouse.y - mouseS.y) * Math.min(1, dt * 2);
+
+            // orbite lente + parallaxe souris
+            const yaw = t * 0.03 + cur * 0.35 + mouseS.x * 0.12;
+            const incl = THREE.MathUtils.degToRad(cam.incl + mouseS.y * 3);
+            const p = uniforms.uCamPos.value.set(
+                Math.sin(yaw) * Math.cos(incl) * cam.dist,
+                Math.sin(incl) * cam.dist,
+                Math.cos(yaw) * Math.cos(incl) * cam.dist
+            );
+            fwd.copy(p).negate().normalize();
+            right.crossVectors(fwd, worldUp).normalize();
+            up.crossVectors(right, fwd).normalize();
+            // léger roulis pour un cadrage moins "plat"
+            const roll = -0.12;
+            uniforms.uCamRight.value.copy(right).multiplyScalar(Math.cos(roll)).addScaledVector(up, Math.sin(roll));
+            uniforms.uCamUp.value.copy(up).multiplyScalar(Math.cos(roll)).addScaledVector(right, -Math.sin(roll));
+            uniforms.uCamFwd.value.copy(fwd);
+            uniforms.uZoom.value = cam.zoom;
+            uniforms.uOffset.value.set(cam.off, 0);
+            uniforms.uTime.value = t;
+
+            renderer.render(scene, camera);
+
+            // ajuste la résolution toutes les ~1,5 s selon la fluidité
+            frameTimes.push(dtMs);
+            if (now - lastAdjust > 1500 && frameTimes.length > 20) {
+                frameTimes.sort((a, b) => a - b);
+                const med = frameTimes[frameTimes.length >> 1];
+                let next = scale;
+                if (med > 24) next = Math.max(MIN_SCALE, scale - 0.1);
+                else if (med < 15 && scale < MAX_SCALE) next = Math.min(MAX_SCALE, scale + 0.05);
+                if (next !== scale) { scale = next; layout(); }
+                frameTimes = []; lastAdjust = now;
+            }
+            requestAnimationFrame(frame);
+        }
+        requestAnimationFrame(frame);
+    </script>
+</body>
+</html>
